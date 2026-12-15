@@ -1,0 +1,17 @@
+dist/
+__pycache__/
+release/latest/*.msi
+.pytest_cache/
+
+release/
+*.msi
+*.zip
+*.exe
+*.dll
+*.pdb
+*.log
+.env
+.env.*
+*.pem
+*.key
+*.dmp

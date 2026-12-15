@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>微信输入法 3.0.3.11 · 行为审计</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1c3038;background:#fafbf9;font:16px/1.82 "Microsoft Yahei",sans-serif}nav{background:#102e36;color:#ecfffd;position:fixed;inset:0 auto 0 0;width:300px;padding:24px 18px;overflow:auto}nav strong{font-size:20px;letter-spacing:1px}nav a{display:block;color:#c5dcd9;text-decoration:none;font-size:13px;line-height:1.55;padding:6px 8px}nav .group{color:#fff;font-size:15px;margin-top:12px;border-top:1px solid #33515a;padding-top:12px}nav a:hover,nav a.active{background:#24545a;color:white}input{width:100%;margin:16px 0 0;padding:12px;border:0;border-radius:4px;font:inherit;font-size:14px}small{display:block;color:#a6d9cd;padding-top:5px}main{margin-left:300px;max-width:1220px;padding:32px clamp(22px,5vw,82px) 140px;overflow-wrap:anywhere}h1{font-size:32px;line-height:1.45}h2{font-size:24px;color:#0b605e;margin-top:46px}h3{font-size:20px;border-top:1px solid #c9d6d4;padding-top:24px;margin-top:36px}a,summary{color:#06685f}summary{cursor:pointer;font-size:14px}code{font:14px/1.45 Consolas,monospace;color:#14514c;background:#e6f0ed;padding:1px 4px}table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.7;background:white}td,th{padding:9px 11px;text-align:left;border:1px solid #d6e0de;vertical-align:top}th{background:#e2eeea}tr:nth-child(even){background:#f3f7f6}details{background:#f0f6f4;padding:8px 12px}section{scroll-margin:20px}li{margin:8px 0}[hidden]{display:none!important}@media(max-width:850px){nav{position:relative;width:auto;max-height:34vh}main{margin:0;padding:18px}h1{font-size:24px}table{display:block;overflow:auto}}@media print{body{background:white;font-size:11pt}nav,details{display:none}main{margin:0;padding:0}tr,h2,h3{break-inside:avoid}h2,h3{break-after:avoid}}
+</style>
+<nav><strong>微信输入法 · 3.0.3.11</strong><input type="search" aria-label="搜索目录及正文" placeholder="查找词库、语音、上报或地址"><small aria-live="polite">40 项分析 · 目录检索</small><a class="group" href="#group1">结论与取舍</a><a class="group" href="#group2">证据如何读</a><a class="group" href="#group3">实测基线与缓存代价</a><a class="group" href="#group4">输入、学习和同步</a><a class="case" href="#item01">01 系统输入接口 · 保留</a><a class="case" href="#item02">02 引擎和输入会话 · 保留</a><a class="case" href="#item03">03 内置词库与模型 · 保留，分语言评估</a><a class="case" href="#item04">04 候选框与选词 · 保留</a><a class="case" href="#item05">05 个人词学习、撤销与备份 · 保留本地行为</a><a class="case" href="#item06">06 设备绑定与个人词库开关 · 保留并要求重新授权</a><a class="case" href="#item07">07 设备组词库同步 · 保留全量和增量</a><a class="case" href="#item08">08 额外的静默词库上传 · 暂留原行为</a><a class="case" href="#item09">09 公共词库更新 · 保留校验，改为按需</a><a class="group" href="#group14">云服务、界面和生命周期</a><a class="case" href="#item10">10 云纠错 · 默认关闭，保留本地纠错</a><a class="case" href="#item11">11 云搜索、云候选和本地合并 · 默认关闭请求，保留本地候选</a><a class="case" href="#item12">12 表情推荐及微信专用投递 · 移除</a><a class="case" href="#item13">13 问 AI · 移除入口、请求及历史相关展示</a><a class="case" href="#item14">14 设置、状态栏与宿主 · 拆分保留</a><a class="case" href="#item15">15 自动拉起与引擎连接 · 保留，纠正对 update 的定位</a><a class="case" href="#item16">16 管理服务 · 暂保留修复能力</a><a class="case" href="#item17">17 自动升级、补丁交接和安装事件 · 拆分</a><a class="group" href="#group23">语音、输入事件和剪贴板</a><a class="case" href="#item18">18 Flutter 录音插件 · 移除，不能代表全部录音能力</a><a class="case" href="#item19">19 原生语音、预录和音频上传 · 整条移除，优先级高</a><a class="case" href="#item20">20 语音回顾、总结和快捷键 · 移除</a><a class="case" href="#item21">21 键盘、鼠标和上下文钩子 · 按用途拆分</a><a class="case" href="#item22">22 剪贴板变更监听 · 移除后台订阅</a><a class="case" href="#item23">23 剪贴板读写、历史和统计 · 分开处理</a><a class="case" href="#item24">24 跨设备剪贴板 · 移除，保留设备组通道</a><a class="case" href="#item25">25 文件传输、拖放和已绑定设备 · 移除传输，保留绑定</a><a class="case" href="#item26">26 WebView、外链和窗口管理 · 拆分</a><a class="case" href="#item27">27 显示器定位与图像复制 · 保留绘图</a><a class="group" href="#group34">遥测、诊断和设备身份</a><a class="case" href="#item28">28 Flutter Sentry · 移除，收益有限</a><a class="case" href="#item29">29 原生崩溃收集与独立异常 HTTP · 移除外发，保留必要错误恢复</a><a class="case" href="#item30">30 单事件报告 · 移除非必要事件，保留业务通信</a><a class="case" href="#item31">31 缓存、抽样、延迟和重试 · 移除，不误伤同步通知</a><a class="case" href="#item32">32 配置、性能、使用统计与输入焦点 · 移除统计，保留功能控制</a><a class="case" href="#item33">33 云结果使用统计 · 移除，保留普通选词</a><a class="case" href="#item34">34 候选内容、上屏及删除行为 · 优先排除内容报告</a><a class="case" href="#item35">35 设备码、共享身份与授权 · 隔离保留最低需求</a><a class="case" href="#item36">36 系统、窗口和网络环境信息 · 仅按需保留</a><a class="case" href="#item37">37 共用网络请求与独立网络统计 · 拆分，不按 IP 封禁</a><a class="case" href="#item38">38 表情资源 HTTP 和本地缓存 · 移除专用下载</a><a class="case" href="#item39">39 常用语、语音回顾和其他设备组状态 · 默认只保留个人词库</a><a class="case" href="#item40">40 双版本共存与数据隔离 · 未满足独立安装条件</a><a class="group" href="#group48">打包隐私检查与交付边界</a><a class="group" href="#group49">如何复核与验收</a><a class="group" href="#dictionary-sync">附录 · 个人词库收发与静默上传</a></nav>
+<main><h1>微信输入法 3.0.3.11 x64 逆向行为审计与精简判定</h1>
+<p><strong>原版审计阶段 · Windows 11 · 本报告记录修改前的行为</strong></p><section id="group1"><h2>结论与取舍</h2>
+<p>要留下打字、选词、个人词库学习和跨设备个人词库同步，<strong>第一步应拆分功能，保留原来的启动链和同步链</strong>。本次确认了三个容易误删或漏删的地方。</p>
+<ol>
+<li><strong>不能把 wetype_update.exe 当成普通更新器直接删掉。</strong> 加载到应用里的输入接口有启动它的路径。它还管理设备关联、同步设置、语音、文件传输和部分统计。本机唯一一次退出实验中，约 0.7 秒时就已看到它重新出现。</li>
+<li><strong>跨设备个人词库同步属于必保的打字功能。</strong> 保留设备关联、登录、组开关与通知、增量命令 41、42、全量命令 43、44 和业务 5 的双向传输。清空信息的查询 34、推送 45、进度确认、失败重试和分批续拉也要保留。额外的静默上传使用业务 9。双端依赖尚未验证，保留原代码与开关行为。详见 06–08、37 和<a href="#dictionary-sync">词库专项报告</a>。</li>
+<li><strong>仅去掉 Sentry 插件和录音插件远远不够。</strong> 服务端进程另有原生异常 HTTP 上报，三个桌面进程各有业务上报，输入引擎有上屏报告请求，update 本体有语音采样和上传代码。候选点击及剪贴板操作报告还能构造内容字段。没有本机请求正文证据，不能断言用户输入或剪贴板已经被上传。</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>精简决定</th>
+<th>范围</th>
+<th>约束</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>保留</td>
+<td>TSF、输入会话、候选渲染、基础词典、本地学习、个人词库同步和授权</td>
+<td>输入和同步必须各自可验收</td>
+</tr>
+<tr>
+<td>待验证，保留原行为</td>
+<td>静默上传业务 9、关联完成通知及未知依赖</td>
+<td>不主动开启，不强制关闭，不将客户端直接调用检查当成可删除证明</td>
+</tr>
+<tr>
+<td>移除</td>
+<td>语音与回顾、问 AI、表情推荐、文件传输、剪贴板历史和跨设备剪贴板、非必要统计和外发诊断</td>
+<td>“移除”指目标版本不再执行这项功能。尚未证明可以删除对应整个文件</td>
+</tr>
+<tr>
+<td>拆分</td>
+<td>update、常驻服务、引擎网络、插件宿主、设备标识、上下文读取</td>
+<td>只保留确有依赖的行为，不许通过破坏授权、关闭校验或切断同步达成</td>
+</tr>
+<tr>
+<td>默认关闭</td>
+<td>云纠错、云候选、公共词库后台更新、常用语跨设备同步</td>
+<td>这些功能与打字有一定关系。按“本地打字＋个人词库同步”的最小范围取舍，可能影响新词命中率</td>
+</tr>
+</tbody>
+</table>
+<p><strong>隐私约束</strong>　安装包不能携带现有设备的跨设备同步令牌、账号、设备码、绑定关系、个人词库、剪贴板、日志、录音、缓存或转储。新安装必须从未关联状态开始，由使用者重新授权。并排测试还需保证测试版不会自动打开原版共享数据。详见 35、39、40 和文末的打包检查。</p></section><section id="group2"><h2>证据如何读</h2>
+<p>对 14 个原版 PE 文件做静态分析。按 x64 异常展开表划分代码范围，用指令解码器复核导入、直接调用、跳板、分支和常量引用。另从程序内置的 Protobuf 描述符解析到 9,458 个字段定义记录，按消息全名、字段号、字段名、类型去重后为 4,372 项。<strong>这些是编译在程序里的结构定义，不含本机账号或消息的字段值。</strong></p>
+<ul>
+<li><strong>实测</strong>表示本机进程、窗口、模块、文件映射、注册或连接。<strong>调用</strong>表示程序里有可执行的调用或条件分支。<strong>结构</strong>表示字段定义、配置键、日志模板或类名。只靠结构无法判定字段是否填写。</li>
+<li>每项分别写出行为、限制和判决。引用同一函数内的日志可帮助识别意图，不能证明这条日志曾在本机产生。仅当看到直接分支时才将该段标为直接调用。跨异步回调、跨进程、虚表调用的缺口保留为未知。</li>
+<li><code>S:117830</code> 表示 server 模块中相对加载基址的十六进制地址。文件偏移另标。<code>U</code> 为 update，<code>S</code> 为 server，<code>R</code> 为 renderer，<code>M</code> 为 service，<code>I</code> 为系统入口 DLL，<code>T</code> 为 x64 TIP 核心，<code>L</code> 为 libwxhld，<code>B</code> 为 wetap_business，<code>N</code> 为 ime_net，<code>A</code> 为录音插件，<code>E</code> 为 Sentry 插件，<code>C</code> 为 CrashRpt。完整文件名和 SHA-256 见 <a href="Audit-Files.csv">模块表</a>。</li>
+<li><a href="Behavior-Trace.csv">按项目编号复查指令</a> · <a href="Protocol-Fields.csv">按消息复查字段</a> · <a href="Evidence.csv">旧版 649 条扫描线索</a>。旧表使用字节模式匹配，保留作对照。新版优先采用解码后的证据。</li>
+<li>本轮对原版进程只读核对静默上传开关与配置回调状态，未读取用户数据库、登录凭据、输入内容或网络正文。未安装第二个输入法。未经动态验证的判断不作为安全删件清单。</li>
+</ul></section><section id="group3"><h2>实测基线与缓存代价</h2>
+<p>短时采样期间，在获得同意后只结束了原版 update 一次。以下为独占物理内存，单位 MiB。时间是脚本采样时点，进程和内存读数并非原子快照。</p>
+<table>
+<thead>
+<tr>
+<th>采样点</th>
+<th style="text-align: right;">update</th>
+<th style="text-align: right;">合计</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>退出前</td>
+<td style="text-align: right;">86.9</td>
+<td style="text-align: right;">518.9</td>
+<td>server 399.5、renderer 31.5、service 1.0</td>
+</tr>
+<tr>
+<td>首次缺席，约 60 ms</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">432.0</td>
+<td>server 和 renderer 的进程 ID 没变</td>
+</tr>
+<tr>
+<td>约 694 ms</td>
+<td style="text-align: right;">88.4</td>
+<td style="text-align: right;">520.3</td>
+<td>先看到两个新实例，紧随其后的计数器只看到 4 个相关进程</td>
+</tr>
+<tr>
+<td>再等 4 秒</td>
+<td style="text-align: right;">87.6</td>
+<td style="text-align: right;">519.6</td>
+<td>剩下一个新 update，脚本未手动启动它</td>
+</tr>
+</tbody>
+</table>
+<p>退出前 update 的父进程为 Explorer，恢复后为已加载 TIP 的 Weixin。这与 15 的宿主启动路径吻合，缺少重启瞬间的调用栈，无法指认哪个模块发起了这一次重启。恢复后观察到 S 两条、U 和 R 各一条 TCP 443 连接。未确认连接的应用层用途。</p>
+<p><strong>内存结论</strong>　这次实验没有持续收益。即使省掉当时 update 的全部私有工作集，其他进程仍约 432 MiB。旧版提出的 150 MiB 没有实测依据。S 当时约占总量 77%，需要按相同样文和静置时间另测模型、缓存和学习数据的增量。没有持续增长曲线，不能判断泄漏。</p></section><section id="group4"><h2>输入、学习和同步</h2></section><section id="item01"><h3>01 系统输入接口 · 保留</h3>
+<p><strong>实测与调用</strong>　系统把中文输入服务注册到 wetype_tip.dll。<code>I:7310</code> 引用版本化核心路径，<code>I:EEF0</code> 处理激活，<code>I:FB50</code> 处理挂接，<code>T:127430</code> 有核心未挂接时拒绝创建服务的分支。T 的 <code>T:E2E90</code> 还能把重新获取的光标前后信息交给引擎，S 通过 <code>S:1A4B30</code> 引用 wxime_set_text_around_cursor。</p>
+<p><strong>判决</strong>　保留组合文本、上屏、光标和必要的局部上下文。该路径包含前后字符及长度的日志模板，精简版不应写入字符原文。能读取周边内容不等于已上传。需分别验证 32/64 位编辑器、密码框及中文输入后移动光标。</p><details><summary>复核本项的 6 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>I</code></td><td><code>0x7310</code></td><td><code>0x7310</code></td><td><code>push rbp</code></td></tr><tr><td><code>I</code></td><td><code>0xeef0</code></td><td><code>0xeef0</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>I</code></td><td><code>0xfb50</code></td><td><code>0xfb50</code></td><td><code>mov rax,rsp</code></td></tr><tr><td><code>T</code></td><td><code>0x127430</code></td><td><code>0x127430</code></td><td><code>sub rsp,48h</code></td></tr><tr><td><code>T</code></td><td><code>0xe2e90</code></td><td><code>0xe2e90</code></td><td><code>push rbp</code></td></tr><tr><td><code>S</code></td><td><code>0x1a4b30</code></td><td><code>0x1a4b30</code></td><td><code>mov [rsp+8],rdi</code></td></tr></tbody></table></details></section><section id="item02"><h3>02 引擎和输入会话 · 保留</h3>
+<p><code>S:1A5910</code> 做版本、结构大小检查并调用 wxime_initialize。<code>S:1AB050</code> 创建会话和监听器，<code>S:1A83B0</code> 调用 wxime_process_input，<code>S:1A8860</code> 选指定候选，<code>S:1A8BE0</code> 选默认候选。引擎中可对应到导出入口 <code>L:1FFEB0</code>。会话、词典和网络聚集在同一 DLL。</p>
+<p><strong>判决</strong>　保留 S 和 L 的本地事务。不能为去掉云功能而删除整个引擎。验收输入连续拼音、数字选词、空格选词、退格和切换应用。</p><details><summary>复核本项的 6 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>S</code></td><td><code>0x1a5910</code></td><td><code>0x1a5910</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>S</code></td><td><code>0x1ab050</code></td><td><code>0x1ab050</code></td><td><code>mov rax,rsp</code></td></tr><tr><td><code>S</code></td><td><code>0x1a83b0</code></td><td><code>0x1a83b0</code></td><td><code>mov [rsp+8],rbx</code></td></tr><tr><td><code>S</code></td><td><code>0x1a8860</code></td><td><code>0x1a8860</code></td><td><code>mov [rsp+18h],rbx</code></td></tr><tr><td><code>S</code></td><td><code>0x1a8be0</code></td><td><code>0x1a8be0</code></td><td><code>mov [rsp+18h],rbx</code></td></tr><tr><td><code>L</code></td><td><code>0x1ffeb0</code></td><td><code>0x1ffeb0</code></td><td><code>mov [rsp+20h],r9</code></td></tr></tbody></table></details></section><section id="item03"><h3>03 内置词库与模型 · 保留，分语言评估</h3>
+<p>本机 BuildIn 约 224.53 MiB，32 个文件与安装目录索引中的 MD5 一致，说明索引和文件相符，不能替代发布者签名。S 的一次映射快照出现 21 项，含 nlrgpt2_nnlm.bin。<code>L:692630</code> 创建 TensorFlow Lite 模型及选项，<code>L:692210</code>、<code>L:692420</code> 处理输入输出张量，<code>L:24B330</code> 引用神经语言模型重排序开关。</p>
+<p><strong>判决</strong>　不能把模型都归给问 AI 或语音。没有证明某个具体模型必走该推理路径，也不能把映射长度相加当作私有工作集。对五笔、英文等资源只在明确放弃对应能力后单独评估。不得按“本次没映射”批量删除。</p><details><summary>复核本项的 4 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>L</code></td><td><code>0x692630</code></td><td><code>0x692630</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>L</code></td><td><code>0x692210</code></td><td><code>0x692210</code></td><td><code>test edx,edx</code></td></tr><tr><td><code>L</code></td><td><code>0x692420</code></td><td><code>0x692420</code></td><td><code>test edx,edx</code></td></tr><tr><td><code>L</code></td><td><code>0x24b330</code></td><td><code>0x24b330</code></td><td><code>mov r11,rsp</code></td></tr></tbody></table></details></section><section id="item04"><h3>04 候选框与选词 · 保留</h3>
+<p>R 的 <code>R:C0FD0</code> 处理候选窗创建，<code>R:E0870</code> 注册 Direct2D 候选和装饰类并调用 DirectWrite。实测这两类窗口归 R。<code>R:D1F60</code> 有候选帧失败和限频汇总路径。S 负责选择，R 负责窗口，二者的统计逻辑可以另审。</p>
+<p><strong>判决</strong>　保留 R 的渲染、翻页、鼠标命中、高 DPI 和多屏定位。单删 R 会让候选展示失去已知承载进程。验收不同缩放屏幕、翻页和快速中英文切换。</p><details><summary>复核本项的 3 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>R</code></td><td><code>0xc0fd0</code></td><td><code>0xc0fd0</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>R</code></td><td><code>0xe0870</code></td><td><code>0xe0870</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>R</code></td><td><code>0xd1f60</code></td><td><code>0xd1f60</code></td><td><code>mov rax,rsp</code></td></tr></tbody></table></details></section><section id="item05"><h3>05 个人词学习、撤销与备份 · 保留本地行为</h3>
+<p><code>L:4861B0</code> 的 UpdateNormalUserDict 检查原词是否为空。<code>L:480260</code> 有撤销上次记录及回滚策略分支。<code>L:2BCFC0</code> 区分用户词库与用户热词路径，<code>L:2C5C50</code> 处理备份配置是否存在、创建成功或失败。</p>
+<p><strong>判决</strong>　保留本地学习、回退和备份。备份代码本身不能证明上传。不随包分发任何个人词库。用专用虚构词测试重新启动后的排序和删除恢复，切勿用真词库作实验初始数据。</p><details><summary>复核本项的 4 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>L</code></td><td><code>0x4861b0</code></td><td><code>0x4861b0</code></td><td><code>mov rax,rsp</code></td></tr><tr><td><code>L</code></td><td><code>0x480260</code></td><td><code>0x480260</code></td><td><code>mov [rsp+8],rbx</code></td></tr><tr><td><code>L</code></td><td><code>0x2bcfc0</code></td><td><code>0x2bcfc0</code></td><td><code>mov rax,rsp</code></td></tr><tr><td><code>L</code></td><td><code>0x2c5c50</code></td><td><code>0x2c5c50</code></td><td><code>mov [rsp+18h],rbx</code></td></tr></tbody></table></details></section><section id="item06"><h3>06 设备绑定与个人词库开关 · 保留并要求重新授权</h3>
+<p><code>U:8B2510</code> 的设置桥分别处理 deviceSyncBind、modifyDeviceSyncSettings、setUserDictSync。<code>U:8C8600</code> 处理绑定确认、成功、取消和不匹配的响应。<code>U:8CEDD0</code> 从同一整数逐位拆出以下字段，位移和掩码指令见 <code>U:8CF234</code> 至 <code>U:8CF2BC</code>。</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th style="text-align: right;">界面读取的位</th>
+<th>交叉证据</th>
+<th>判决</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>clipboard</td>
+<td style="text-align: right;">0</td>
+<td>S 在 <code>S:DED18</code> 检查掩码 1</td>
+<td>去掉跨设备剪贴板</td>
+</tr>
+<tr>
+<td>hotwords</td>
+<td style="text-align: right;">1</td>
+<td>L 在 <code>L:2938D8</code> 检查掩码 2</td>
+<td>常用语同步默认关闭</td>
+</tr>
+<tr>
+<td>user_dict</td>
+<td style="text-align: right;">2</td>
+<td>L 常规拉取与推送检查掩码 4</td>
+<td>保留个人词库同步</td>
+</tr>
+<tr>
+<td>voice_recap</td>
+<td style="text-align: right;">3</td>
+<td>设置页有独立取值，未确认全部后台执行条件</td>
+<td>移除语音回顾</td>
+</tr>
+</tbody>
+</table>
+<p><strong>组开关与本地命令</strong>　<code>U:8C8FC0</code> 处理 modifyDeviceSyncSettings，在 <code>U:8C9371</code>、<code>U:8C937A</code> 按指定掩码设置或清除原有功能位，<code>U:8C9411</code> 提交 SetGroupFuncSwitchReq。名称相近的 setUserDictSync 在 <code>U:8D1A96</code> 写入本地命令 403。<code>S:DB5A9</code> 处理后写入的布尔值，经 <code>S:E34D5</code> 和 <code>S:1AAAE3</code> 送至引擎 debug 字段。<code>L:1FCDC1</code> 读取独立的 func_switch。不能用 403 代替组开关请求。</p>
+<p><strong>组通知与网络</strong>　<code>S:1AF285</code>、<code>S:1AF5C4</code> 分别调用引擎登录和退出。S 的绑定成功、解绑和组开关变化事件共用 <code>S:DCC26</code> 的刷新路径。<code>S:DFFF8</code> 发起组查询，回调在 <code>S:DAB0C</code> 调 <code>S:E3470</code>。变更分支 <code>S:E35AA</code> 分派通知，注册点和虚表对应关系见<a href="#dictionary-sync">专项报告</a>。共享管理器还处理剪贴板，不能整个删掉。</p>
+<p><strong>边界</strong>　分位表示可以区分这些功能，未证明服务器允许任意组合。未查询或修改你的设备组实际开关，未向服务器写入。</p><details><summary>复核本项的 23 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>U</code></td><td><code>0x8b2510</code></td><td><code>0x8b2510</code></td><td><code>mov [rsp+20h],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0x8c8600</code></td><td><code>0x8c8600</code></td><td><code>mov [rsp+8],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0x8cedd0</code></td><td><code>0x8cedd0</code></td><td><code>mov [rsp+20h],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0x8cf234</code></td><td><code>0x8cedd0</code></td><td><code>movzx eax,bl</code></td></tr><tr><td><code>U</code></td><td><code>0x8cf2bc</code></td><td><code>0x8cedd0</code></td><td><code>call 000000000089B990h</code></td></tr><tr><td><code>S</code></td><td><code>0xded18</code></td><td><code>0xdec60</code></td><td><code>test byte ptr [rsi+0B0h],1</code></td></tr><tr><td><code>L</code></td><td><code>0x2938d8</code></td><td><code>0x2933e0</code></td><td><code>test byte ptr [r14+10h],2</code></td></tr><tr><td><code>U</code></td><td><code>0x8c8fc0</code></td><td><code>0x8c8fc0</code></td><td><code>push rbp</code></td></tr><tr><td><code>U</code></td><td><code>0x8c9371</code></td><td><code>0x8c8fc0</code></td><td><code>or rax,rdx</code></td></tr><tr><td><code>U</code></td><td><code>0x8c937a</code></td><td><code>0x8c8fc0</code></td><td><code>and rax,rdx</code></td></tr><tr><td><code>U</code></td><td><code>0x8c9411</code></td><td><code>0x8c8fc0</code></td><td><code>call 0000000000ABE020h</code></td></tr><tr><td><code>U</code></td><td><code>0x8d1a96</code></td><td><code>0x8d1670</code></td><td><code>mov dword ptr [rax+0B8h],193h</code></td></tr><tr><td><code>S</code></td><td><code>0xdb5a9</code></td><td><code>0xdb390</code></td><td><code>cmp eax,193h</code></td></tr><tr><td><code>S</code></td><td><code>0xe34d5</code></td><td><code>0xe3470</code></td><td><code>movzx eax,byte ptr [rdi+0D0h]</code></td></tr><tr><td><code>S</code></td><td><code>0x1aaae3</code></td><td><code>0x1aaad0</code></td><td><code>movzx eax,byte ptr [rdx+28h]</code></td></tr><tr><td><code>L</code></td><td><code>0x1fcdc1</code></td><td><code>0x1fcd00</code></td><td><code>mov rdx,[rbx+10h]</code></td></tr><tr><td><code>S</code></td><td><code>0x1af285</code></td><td><code>0x1aefb0</code></td><td><code>call 000000000036BD0Ah</code></td></tr><tr><td><code>S</code></td><td><code>0x1af5c4</code></td><td><code>0x1af470</code></td><td><code>call 000000000036BD10h</code></td></tr><tr><td><code>S</code></td><td><code>0xdcc26</code></td><td><code>0xdcac0</code></td><td><code>call 00000000000DFE70h</code></td></tr><tr><td><code>S</code></td><td><code>0xdfff8</code></td><td><code>0xdfe70</code></td><td><code>call 0000000000160920h</code></td></tr><tr><td><code>S</code></td><td><code>0xdab0c</code></td><td><code>0xda900</code></td><td><code>call 00000000000E3470h</code></td></tr><tr><td><code>S</code></td><td><code>0xe3470</code></td><td><code>0xe3470</code></td><td><code>mov [rsp+18h],rbx</code></td></tr><tr><td><code>S</code></td><td><code>0xe35aa</code></td><td><code>0xe3470</code></td><td><code>call 00000000000DD650h</code></td></tr></tbody></table></details></section><section id="item07"><h3>07 设备组词库同步 · 保留全量和增量</h3>
+<p><code>S:1AAAD0</code> 调用 wxime_group_sync_info_changed。导出入口 <code>L:1FCD00</code> 涉及组 ID、功能位、版本信息。<code>L:2824E0</code> 的 TrySync 处理组变化并直接调用增量拉取 <code>L:4C24E0</code> 和推送 <code>L:4C2C60</code>。两者分别在 <code>L:4C2A87</code>、<code>L:4C35D6</code> 进入公共请求函数。常规分支检查个人词库位与组 ID，还有限频、无可推送数据等返回条件。拉取在 <code>L:4C25DA</code> 存在另一参数控制的旁路，不能承诺关掉开关后绝无请求。</p>
+<p><strong>增量往返</strong>　推送在 <code>L:4C359C</code> 写命令 41，拉取在 <code>L:4C2A50</code> 写命令 42。<code>L:4BD7D0</code> 处理解析和增量合并数量，在 <code>L:4BF3F3</code> 调用 <code>L:4B70B0</code> 跟踪消息进度。</p>
+<p><strong>全量同步</strong>　<code>L:282889</code> 调用 <code>L:4B4BB0</code>，<code>L:4B4BD1</code> 检查掩码 4。<code>L:4AEC00</code>、<code>L:4ADE90</code> 分别评估推送与拉取条件，<code>L:4AD4B0</code> 涉及密钥版本、云端位置和消息进度。<code>L:4B4FCD</code> 和 <code>L:4B378E</code> 写命令 43、44，分别用于发布和查询全量信息。出现密钥版本不足以证明端到端加密。</p>
+<p><strong>另一台设备如何接收</strong>　对象存储授权代码在 <code>L:631B86</code> 引入 group_id，<code>L:631FA1</code> 写业务类型 5。授权后 <code>L:632696</code> 检查任务方向，分别调用 <code>L:630310</code> 上传和 <code>L:62FC10</code> 下载，<code>L:632730</code> 处理完成事件。下载回调进入 <code>L:4B1F10</code>，在 <code>L:4B233A</code> 调文件检查，在 <code>L:4B26BD</code> 调合并函数，成功分支在 <code>L:4B28CF</code> 调用 <code>L:4A45C0</code> 更新进度。未发现这段接收逻辑要求先完成业务 9。</p>
+<p><strong>确认与续拉</strong>　推送响应在 <code>L:4BF6C8</code> 校验请求，<code>L:4BF6DB</code>、<code>L:4BF6E6</code> 检查错误。接收端 <code>L:4BE031</code> 调用个人词库增量合并。<code>L:4BF3F8</code> 检查是否需要继续同步，一条回调链在 <code>L:4B7AC3</code> 传 1，再由 <code>L:4B7AD0</code> 调拉取函数，对应前述旁路。需验证续拉期间解绑是否停止后续合并。</p>
+<p><strong>整库重置</strong>　<code>L:201910</code> 是重置入口。<code>L:27DCA0</code> 处理清空，<code>L:27EE70</code> 评估是否重推，<code>L:27ED44</code> 写命令 45。另一端通过命令 34 查询清空信息，<code>L:27E971</code> 的过滤值为 32。<code>L:27D665</code> 在应用远端变化时可传入不新建推送的参数。单条删除另有增量动作，不能用整库重置代替验证。</p>
+<p><strong>判决</strong>　保留原有双向同步及其各项依赖。独立测试组应覆盖首次全量、双向增删、离线重连、清空、撤销绑定和重新关联。没有运行任何真实词库重置操作。</p><details><summary>复核本项的 45 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>S</code></td><td><code>0x1aaad0</code></td><td><code>0x1aaad0</code></td><td><code>sub rsp,88h</code></td></tr><tr><td><code>L</code></td><td><code>0x1fcd00</code></td><td><code>0x1fcd00</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>L</code></td><td><code>0x2824e0</code></td><td><code>0x2824e0</code></td><td><code>mov [rsp+18h],rbx</code></td></tr><tr><td><code>L</code></td><td><code>0x4c24e0</code></td><td><code>0x4c24e0</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>L</code></td><td><code>0x4c2c60</code></td><td><code>0x4c2c60</code></td><td><code>mov [rsp+8],rbx</code></td></tr><tr><td><code>L</code></td><td><code>0x4c2a87</code></td><td><code>0x4c24e0</code></td><td><code>call 0000000000822D90h</code></td></tr><tr><td><code>L</code></td><td><code>0x4c35d6</code></td><td><code>0x4c2c60</code></td><td><code>call 0000000000822D90h</code></td></tr><tr><td><code>L</code></td><td><code>0x4c25da</code></td><td><code>0x4c24e0</code></td><td><code>test r8b,r8b</code></td></tr><tr><td><code>L</code></td><td><code>0x4c359c</code></td><td><code>0x4c2c60</code></td><td><code>mov dword ptr [rsp+68h],29h</code></td></tr><tr><td><code>L</code></td><td><code>0x4c2a50</code></td><td><code>0x4c24e0</code></td><td><code>mov dword ptr [rsp+58h],2Ah</code></td></tr><tr><td><code>L</code></td><td><code>0x4bd7d0</code></td><td><code>0x4bd7d0</code></td><td><code>push rbp</code></td></tr><tr><td><code>L</code></td><td><code>0x4bf3f3</code></td><td><code>0x4bd7d0</code></td><td><code>call 00000000004B70B0h</code></td></tr><tr><td><code>L</code></td><td><code>0x4b70b0</code></td><td><code>0x4b70b0</code></td><td><code>mov [rsp+18h],r8</code></td></tr><tr><td><code>L</code></td><td><code>0x282889</code></td><td><code>0x2824e0</code></td><td><code>call 00000000004B4BB0h</code></td></tr><tr><td><code>L</code></td><td><code>0x4b4bb0</code></td><td><code>0x4b4bb0</code></td><td><code>push rbp</code></td></tr><tr><td><code>L</code></td><td><code>0x4b4bd1</code></td><td><code>0x4b4bb0</code></td><td><code>test byte ptr [rdx+10h],4</code></td></tr><tr><td><code>L</code></td><td><code>0x4aec00</code></td><td><code>0x4aec00</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>L</code></td><td><code>0x4ade90</code></td><td><code>0x4ade90</code></td><td><code>mov [rsp+8],rbx</code></td></tr><tr><td><code>L</code></td><td><code>0x4ad4b0</code></td><td><code>0x4ad4b0</code></td><td><code>mov [rsp+20h],rbx</code></td></tr><tr><td><code>L</code></td><td><code>0x4b4fcd</code></td><td><code>0x4b4d90</code></td><td><code>mov dword ptr [rsp+38h],2Bh</code></td></tr><tr><td><code>L</code></td><td><code>0x4b378e</code></td><td><code>0x4b3560</code></td><td><code>mov dword ptr [rsp+58h],2Ch</code></td></tr><tr><td><code>L</code></td><td><code>0x631b86</code></td><td><code>0x6319f0</code></td><td><code>mov rsi,64695F70756F7267h</code></td></tr><tr><td><code>L</code></td><td><code>0x631fa1</code></td><td><code>0x6319f0</code></td><td><code>mov dword ptr [rbp+18h],5</code></td></tr><tr><td><code>L</code></td><td><code>0x632696</code></td><td><code>0x6322e0</code></td><td><code>cmp byte ptr [rcx+70h],0</code></td></tr><tr><td><code>L</code></td><td><code>0x630310</code></td><td><code>0x630310</code></td><td><code>mov rax,rsp</code></td></tr><tr><td><code>L</code></td><td><code>0x62fc10</code></td><td><code>0x62fc10</code></td><td><code>mov rax,rsp</code></td></tr><tr><td><code>L</code></td><td><code>0x632730</code></td><td><code>0x632730</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>L</code></td><td><code>0x4b1f10</code></td><td><code>0x4b1f10</code></td><td><code>mov rax,rsp</code></td></tr><tr><td><code>L</code></td><td><code>0x4b233a</code></td><td><code>0x4b1f10</code></td><td><code>call 00000000004B3D10h</code></td></tr><tr><td><code>L</code></td><td><code>0x4b26bd</code></td><td><code>0x4b1f10</code></td><td><code>call 00000000002D5530h</code></td></tr><tr><td><code>L</code></td><td><code>0x4b28cf</code></td><td><code>0x4b1f10</code></td><td><code>call 00000000004A45C0h</code></td></tr><tr><td><code>L</code></td><td><code>0x4a45c0</code></td><td><code>0x4a45c0</code></td><td><code>mov rax,rsp</code></td></tr><tr><td><code>L</code></td><td><code>0x4bf6c8</code></td><td><code>0x4bf5c0</code></td><td><code>cmp [r15+28h],eax</code></td></tr><tr><td><code>L</code></td><td><code>0x4bf6db</code></td><td><code>0x4bf5c0</code></td><td><code>cmp dword ptr [r15+2Ch],0</code></td></tr><tr><td><code>L</code></td><td><code>0x4bf6e6</code></td><td><code>0x4bf5c0</code></td><td><code>cmp dword ptr [r15+20h],0</code></td></tr><tr><td><code>L</code></td><td><code>0x4be031</code></td><td><code>0x4bd7d0</code></td><td><code>call 0000000000723A70h</code></td></tr><tr><td><code>L</code></td><td><code>0x4bf3f8</code></td><td><code>0x4bd7d0</code></td><td><code>cmp byte ptr [rdi+44h],0</code></td></tr><tr><td><code>L</code></td><td><code>0x4b7ac3</code></td><td><code>0x4b7a20</code></td><td><code>mov r8b,1</code></td></tr><tr><td><code>L</code></td><td><code>0x4b7ad0</code></td><td><code>0x4b7a20</code></td><td><code>call 00000000004C24E0h</code></td></tr><tr><td><code>L</code></td><td><code>0x201910</code></td><td><code>0x201910</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>L</code></td><td><code>0x27dca0</code></td><td><code>0x27dca0</code></td><td><code>mov [rsp+8],rbx</code></td></tr><tr><td><code>L</code></td><td><code>0x27ee70</code></td><td><code>0x27ee70</code></td><td><code>mov [rsp+8],rbx</code></td></tr><tr><td><code>L</code></td><td><code>0x27ed44</code></td><td><code>0x27ebe0</code></td><td><code>mov dword ptr [rsp+38h],2Dh</code></td></tr><tr><td><code>L</code></td><td><code>0x27e971</code></td><td><code>0x27e650</code></td><td><code>mov qword ptr [rbp-80h],20h</code></td></tr><tr><td><code>L</code></td><td><code>0x27d665</code></td><td><code>0x27d180</code></td><td><code>call 000000000027DCA0h</code></td></tr></tbody></table></details></section><section id="item08"><h3>08 额外的静默词库上传 · 暂留原行为</h3>
+<p><strong>触发和开关</strong>　创建会话的路径在 <code>L:1F77C7</code> 调用 <code>L:2365D0</code>。通过状态检查后，<code>L:23693D</code> 经短跳板 <code>2F2550</code> 转到 <code>L:2F2070</code> 的 TryUpload。构造时 <code>L:2EEC78</code> 将开关初始化为关、仅 Wi-Fi 初始化为开。<code>L:2F1060</code> 读取 user_dict_upload_switch 等配置，<code>L:2F1222</code> 对空配置跳过写入，非空值仅在内容为单个字符 1 时启用，写入点为 <code>L:2F1321</code>。<code>L:2F218C</code> 检查开关，关闭时提前返回。后续还有网络、间隔、数据变化和大小限制。</p>
+<p><strong>上传和范围</strong>　<code>L:2F2522</code> 调 <code>L:2F0440</code> 申请授权，<code>L:2F0877</code> 写业务 9。<code>L:2F27C0</code> 使用 user_dict_silent_upload.bin。它和设备组的 user_dict_export.bin 都调用 <code>L:7B3DC0</code>，但静默路径启用类型筛选，初始名单为个人词库、笔画、五笔和中文单字选择，配置可替换。<code>L:2EFB90</code> 检查任务 ID，<code>L:2F0130</code> 发命令 59 通知完成，<code>L:2F41D0</code> 处理响应。</p>
+<p><strong>实测和判决</strong>　只读检查只能反映采样当时的开关状态，未采集实际上传正文。未找到设备组直接调用静默上传的证据，但静态分析不能排除间接或服务端依赖。保留业务 9 的原有行为，不做删改。双端对照未完成，不能承诺删除后不影响词库同步。见<a href="#dictionary-sync">词库专项报告</a>和<a href="Dictionary-Checks.csv">静态核对表</a>。</p><details><summary>复核本项的 17 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>L</code></td><td><code>0x1f77c7</code></td><td><code>0x1f7780</code></td><td><code>call 00000000002365D0h</code></td></tr><tr><td><code>L</code></td><td><code>0x2365d0</code></td><td><code>0x2365d0</code></td><td><code>mov [rsp+20h],rbx</code></td></tr><tr><td><code>L</code></td><td><code>0x23693d</code></td><td><code>0x2365d0</code></td><td><code>call 00000000002F2550h</code></td></tr><tr><td><code>L</code></td><td><code>0x2f2070</code></td><td><code>0x2f2070</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>L</code></td><td><code>0x2eec78</code></td><td><code>0x2ee9e0</code></td><td><code>mov word ptr [rdi+19Ch],100h</code></td></tr><tr><td><code>L</code></td><td><code>0x2f1060</code></td><td><code>0x2f1060</code></td><td><code>mov [rsp+8],rcx</code></td></tr><tr><td><code>L</code></td><td><code>0x2f1222</code></td><td><code>0x2f1060</code></td><td><code>je near ptr 00000000002F138Bh</code></td></tr><tr><td><code>L</code></td><td><code>0x2f1321</code></td><td><code>0x2f1060</code></td><td><code>xchg al,[r13+19Ch]</code></td></tr><tr><td><code>L</code></td><td><code>0x2f218c</code></td><td><code>0x2f2070</code></td><td><code>movzx eax,byte ptr [rsi+19Ch]</code></td></tr><tr><td><code>L</code></td><td><code>0x2f2522</code></td><td><code>0x2f2070</code></td><td><code>call 00000000002F0440h</code></td></tr><tr><td><code>L</code></td><td><code>0x2f0440</code></td><td><code>0x2f0440</code></td><td><code>mov [rsp+20h],rbx</code></td></tr><tr><td><code>L</code></td><td><code>0x2f0877</code></td><td><code>0x2f0440</code></td><td><code>mov dword ptr [rbp-58h],9</code></td></tr><tr><td><code>L</code></td><td><code>0x2f27c0</code></td><td><code>0x2f27c0</code></td><td><code>mov rax,rsp</code></td></tr><tr><td><code>L</code></td><td><code>0x7b3dc0</code></td><td><code>0x7b3dc0</code></td><td><code>mov [rsp+8],rbx</code></td></tr><tr><td><code>L</code></td><td><code>0x2efb90</code></td><td><code>0x2efb90</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>L</code></td><td><code>0x2f0130</code></td><td><code>0x2f0130</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>L</code></td><td><code>0x2f41d0</code></td><td><code>0x2f41d0</code></td><td><code>mov [rsp+8],rbx</code></td></tr></tbody></table></details></section><section id="item09"><h3>09 公共词库更新 · 保留校验，改为按需</h3>
+<p><code>S:F19D0</code> 和 <code>S:F2550</code> 分开检查热词及普通词典更新。<code>S:F9460</code> 处理 ZIP 下载、解压和临时文件清理，<code>S:EA440</code> 检查名称、路径、类型、版本与 MD5，<code>S:EA0B0</code> 有校验失败分支。<code>S:115E20</code> 另有词库更新状态报告。</p>
+<p><strong>判决</strong>　保留随包基础词库和更新完整性检查。关闭非必要后台下载和状态统计，允许用户手动更新。公共词典更新不等于个人词库同步。</p><details><summary>复核本项的 6 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>S</code></td><td><code>0xf19d0</code></td><td><code>0xf19d0</code></td><td><code>mov [rsp+20h],r9d</code></td></tr><tr><td><code>S</code></td><td><code>0xf2550</code></td><td><code>0xf2550</code></td><td><code>mov [rsp+20h],r9d</code></td></tr><tr><td><code>S</code></td><td><code>0xf9460</code></td><td><code>0xf9460</code></td><td><code>mov [rsp+8],rbx</code></td></tr><tr><td><code>S</code></td><td><code>0xea440</code></td><td><code>0xea440</code></td><td><code>mov [rsp+18h],rbx</code></td></tr><tr><td><code>S</code></td><td><code>0xea0b0</code></td><td><code>0xea0b0</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>S</code></td><td><code>0x115e20</code></td><td><code>0x115e20</code></td><td><code>mov [rsp+18h],rbx</code></td></tr></tbody></table></details></section><section id="group14"><h2>云服务、界面和生命周期</h2></section><section id="item10"><h3>10 云纠错 · 默认关闭，保留本地纠错</h3>
+<p><code>S:154CB0</code> 中可见云纠错选项以及邻键、交换、模糊音等多个独立选项。<code>S:1B8E60</code>、<code>S:1B9570</code> 也处理同组配置。<code>L:2E23E0</code> 有 CloudTextCorrectEvent 处理线索。这里只能确认云纠错有独立配置和事件，尚未把这个配置一路追到特定请求。</p>
+<p><strong>判决</strong>　保留本地纠错，不删除整个拼音配置处理器。关闭云纠错后用错序、漏键和模糊音样文单独比较。</p><details><summary>复核本项的 4 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>S</code></td><td><code>0x154cb0</code></td><td><code>0x154cb0</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>S</code></td><td><code>0x1b8e60</code></td><td><code>0x1b8e60</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>S</code></td><td><code>0x1b9570</code></td><td><code>0x1b9570</code></td><td><code>mov [rsp+8],rbx</code></td></tr><tr><td><code>L</code></td><td><code>0x2e23e0</code></td><td><code>0x2e23e0</code></td><td><code>mov [rsp+10h],rbx</code></td></tr></tbody></table></details></section><section id="item11"><h3>11 云搜索、云候选和本地合并 · 默认关闭请求，保留本地候选</h3>
+<p><code>L:24B070</code> 解析云输入前文长度限制，<code>L:34E800</code> 有启动云请求的路径，<code>L:3781D0</code> 丢弃过期延迟请求。<code>L:3437F0</code> 检查耗时和超时，<code>L:336880</code> 可在本地结果出现前先缓存云结果，<code>L:34DC90</code> 处理本地候选返回后的云结果。</p>
+<p><strong>判决</strong>　关闭云请求来源，保留本地候选生成和最终列表刷新。只隐藏云候选行仍可能发请求。存在前文限制配置，未确认请求中实际前文内容。验收离线首候选、长句和网络超时时的打字流畅度。</p><details><summary>复核本项的 6 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>L</code></td><td><code>0x24b070</code></td><td><code>0x24b070</code></td><td><code>mov [rsp+8],rbx</code></td></tr><tr><td><code>L</code></td><td><code>0x34e800</code></td><td><code>0x34e800</code></td><td><code>mov [rsp+18h],rbx</code></td></tr><tr><td><code>L</code></td><td><code>0x3781d0</code></td><td><code>0x3781d0</code></td><td><code>mov [rsp+8],rbx</code></td></tr><tr><td><code>L</code></td><td><code>0x3437f0</code></td><td><code>0x3437f0</code></td><td><code>mov rax,rsp</code></td></tr><tr><td><code>L</code></td><td><code>0x336880</code></td><td><code>0x336880</code></td><td><code>push rbp</code></td></tr><tr><td><code>L</code></td><td><code>0x34dc90</code></td><td><code>0x34dc90</code></td><td><code>mov [rsp+8],rbx</code></td></tr></tbody></table></details></section><section id="item12"><h3>12 表情推荐及微信专用投递 · 移除</h3>
+<p><code>S:1AB050</code> 创建会话时区分 Weixin.exe 及表情能力。<code>S:CDEA0</code> 处理支持情况和发送响应，<code>S:D0920</code> 的 RequestEmitEmoji 遇到认证未就绪会放弃发送。<code>R:15DB70</code> 另有表情行为报告名称，资源下载见 38。</p>
+<p><strong>判决</strong>　去掉在线推荐、微信专用表情投递及其统计。保留用户手动输入 Unicode 表情、文字标点和普通上屏。未据此推断程序读取聊天记录。</p><details><summary>复核本项的 4 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>S</code></td><td><code>0x1ab050</code></td><td><code>0x1ab050</code></td><td><code>mov rax,rsp</code></td></tr><tr><td><code>S</code></td><td><code>0xcdea0</code></td><td><code>0xcdea0</code></td><td><code>mov rax,rsp</code></td></tr><tr><td><code>S</code></td><td><code>0xd0920</code></td><td><code>0xd0920</code></td><td><code>push rbp</code></td></tr><tr><td><code>R</code></td><td><code>0x15db70</code></td><td><code>0x15db70</code></td><td><code>mov [rsp+8],rbx</code></td></tr></tbody></table></details></section><section id="item13"><h3>13 问 AI · 移除入口、请求及历史相关展示</h3>
+<p><code>U:6FFA40</code> 的状态栏点击处理向工具窗口发出 kAiSearch 请求。<code>U:AB8990</code>、<code>U:AB8D50</code> 有 AI 搜索配置和多轮请求的处理逻辑，<code>U:8EDB20</code> 把结果更新送往窗口。协议 WtStatAiQuestionActionReport 定义 question_content、answer_content，未追到这些字段在本机填值。</p>
+<p><strong>判决</strong>　移除按钮、面板、相关请求和专属统计。保留处理拼音候选排序的本地模型。删除图标不能证明停止后台请求。</p><details><summary>复核本项的 4 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>U</code></td><td><code>0x6ffa40</code></td><td><code>0x6ffa40</code></td><td><code>mov [rsp+18h],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0xab8990</code></td><td><code>0xab8990</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0xab8d50</code></td><td><code>0xab8d50</code></td><td><code>mov [rsp+8],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0x8edb20</code></td><td><code>0x8edb20</code></td><td><code>mov [rsp+18h],rbx</code></td></tr></tbody></table></details></section><section id="item14"><h3>14 设置、状态栏与宿主 · 拆分保留</h3>
+<p>实测 U 持有设置、状态栏和关于窗口。<code>U:6D4D90</code> 检查实例、查找已有工具窗口并传递命令。<code>U:8B2510</code> 同时分派输入方案、候选大小、词库、绑定、语音、剪贴板和升级操作。<code>U:FCAF80</code> 是多个 Flutter 插件共享的注册函数。</p>
+<p><strong>判决</strong>　保留输入方案、候选样式、词库管理和重新绑定。移除其他页面，状态栏可隐藏。整删 Flutter 或全部设置数据会影响必要入口，不能把它们按页面大小折算成内存收益。</p><details><summary>复核本项的 3 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>U</code></td><td><code>0x6d4d90</code></td><td><code>0x6d4d90</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0x8b2510</code></td><td><code>0x8b2510</code></td><td><code>mov [rsp+20h],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0xfcaf80</code></td><td><code>0xfcaf80</code></td><td><code>mov [rsp+10h],rbx</code></td></tr></tbody></table></details></section><section id="item15"><h3>15 自动拉起与引擎连接 · 保留，纠正对 update 的定位</h3>
+<p>在宿主内执行的 <code>T:1404B0</code> 包含命名管道连接、等待、失败处理和 StartUpdate、StartRenderer 路径。它直接调用 <code>T:148B50</code>，后者有 SpawnUpdateProcess 提示，调用 <code>T:149450</code> 使用 ShellExecuteW。另有安装或崩溃状态下放弃启动的分支。<code>T:11EED0</code> 也单独尝试连接 update。</p>
+<p><code>U:AD9770</code> 用 FindWindowW 查 server，<code>S:1146C0</code> 反向查 update 窗口，<code>R:314EA0</code> 有引擎版本检查或重连失败路径。<strong>查窗口、报告存活状态和重启进程是不同动作</strong>。实际退出实验与宿主重启路径相容，仍不能唯一归因。</p>
+<p><strong>判决</strong>　先保留启动、重连和多客户端协调。反复结束 update 不能精简。只有冷启动、新开应用、退出重开和词库同步全部通过后，才考虑改变宿主常驻策略。</p><details><summary>复核本项的 7 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>T</code></td><td><code>0x1404b0</code></td><td><code>0x1404b0</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>T</code></td><td><code>0x148b50</code></td><td><code>0x148b50</code></td><td><code>mov [rsp+8],rbx</code></td></tr><tr><td><code>T</code></td><td><code>0x149450</code></td><td><code>0x149450</code></td><td><code>mov [rsp+8],rbx</code></td></tr><tr><td><code>T</code></td><td><code>0x11eed0</code></td><td><code>0x11eed0</code></td><td><code>mov [rsp+8],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0xad9770</code></td><td><code>0xad9770</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>S</code></td><td><code>0x1146c0</code></td><td><code>0x1146c0</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>R</code></td><td><code>0x314ea0</code></td><td><code>0x314ea0</code></td><td><code>mov [rsp+10h],rbx</code></td></tr></tbody></table></details></section><section id="item16"><h3>16 管理服务 · 暂保留修复能力</h3>
+<p>实测 M 是自动启动服务。<code>M:5550</code>、<code>M:6046</code> 可创建、改配和启动服务，<code>M:79D0</code> 含删除服务调用。<code>M:2CD70</code> 涉及当前版本核心目录及修复，<code>M:2E110</code> 处理发布失败后的恢复与清理。</p>
+<p><strong>判决</strong>　服务可能承担版本切换和修复。不能仅凭 1 MiB 的占用断言必需，也不能据常驻断言监控打字。保留到独立安装、升级、损坏恢复和卸载测试完成。系统修复逻辑还可能影响两版共存。</p><details><summary>复核本项的 5 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>M</code></td><td><code>0x5550</code></td><td><code>0x5550</code></td><td><code>mov rax,rsp</code></td></tr><tr><td><code>M</code></td><td><code>0x6046</code></td><td><code>0x6046</code></td><td><code>mov rax,[rbp-1]</code></td></tr><tr><td><code>M</code></td><td><code>0x79d0</code></td><td><code>0x79d0</code></td><td><code>mov [rsp+18h],rbx</code></td></tr><tr><td><code>M</code></td><td><code>0x2cd70</code></td><td><code>0x2cd70</code></td><td><code>push rbp</code></td></tr><tr><td><code>M</code></td><td><code>0x2e110</code></td><td><code>0x2e110</code></td><td><code>mov [rsp+8],rbx</code></td></tr></tbody></table></details></section><section id="item17"><h3>17 自动升级、补丁交接和安装事件 · 拆分</h3>
+<p><code>U:A989E0</code> 检查新配置、版本、URL、重复配置、独立模式以及禁用自动更新的条件。<code>U:A99CE0</code> 处理下载，<code>U:A96610</code> 处理补丁交接。<code>M:3B190</code> 有版本、文件名、签名和复制后校验，以及启动、等待和退出码。<code>U:ADA940</code> 出现安装事件名称。</p>
+<p><strong>判决</strong>　关闭实验版自动下载和安装统计。保留可信来源、版本与完整性校验，设计独立手动更新。不得让实验版升级覆盖正式版，也不应把修改版表示为腾讯签名原件。</p><details><summary>复核本项的 5 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>U</code></td><td><code>0xa989e0</code></td><td><code>0xa989e0</code></td><td><code>mov [rsp+18h],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0xa99ce0</code></td><td><code>0xa99ce0</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0xa96610</code></td><td><code>0xa96610</code></td><td><code>push rbx</code></td></tr><tr><td><code>M</code></td><td><code>0x3b190</code></td><td><code>0x3b190</code></td><td><code>mov r11,rsp</code></td></tr><tr><td><code>U</code></td><td><code>0xada940</code></td><td><code>0xada940</code></td><td><code>mov [rsp+18h],rbx</code></td></tr></tbody></table></details></section><section id="group23"><h2>语音、输入事件和剪贴板</h2></section><section id="item18"><h3>18 Flutter 录音插件 · 移除，不能代表全部录音能力</h3>
+<p><code>U:FCB0A6</code> 调用录音注册函数，<code>A:AC40</code> 引用录音消息通道。<code>A:8F80</code> 检查录音器 ID，分派创建、权限、输入设备列表、文件录音、流式录音、暂停、停止、取消与销毁。<code>A:10340</code> 引用 MFStartup。</p>
+<p><strong>判决</strong>　离线 record 和 both 副本已移除这处注册调用与普通导入，未验证界面在插件缺席时是否等待或报错。原版实测加载 DLL 仅证明能力可用。</p><details><summary>复核本项的 4 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>U</code></td><td><code>0xfcb0a6</code></td><td><code>0xfcaf80</code></td><td><code>call qword ptr [1027B50h]</code></td></tr><tr><td><code>A</code></td><td><code>0xac40</code></td><td><code>0xac40</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>A</code></td><td><code>0x8f80</code></td><td><code>0x8f80</code></td><td><code>mov [rsp+20h],rbx</code></td></tr><tr><td><code>A</code></td><td><code>0x10340</code></td><td><code>0x10340</code></td><td><code>mov [rsp+18h],rbx</code></td></tr></tbody></table></details></section><section id="item19"><h3>19 原生语音、预录和音频上传 · 整条移除，优先级高</h3>
+<p><code>U:8FEAC0</code> 初始化语音桥和快捷键。<code>U:8FBC90</code> 的消息处理区分预录开始、长按转正式会话、提前取消和停止延迟。<code>U:90D400</code>、<code>U:90ECD0</code> 含独立模式下只提示、取消预录的分支。<strong>预录阶段存在不等于空闲时常开麦克风。</strong></p>
+<p><code>U:AA51E0</code> 引用 feature_voice_pc_audio_upload_report_rate，<code>U:AAB4C0</code> 解析采样率。<code>U:92D5D0</code> 调用 <code>U:92BC40</code>，涉及命中状态、Opus 字节数、路径和无音频时跳过。<code>U:928650</code> 调用压缩逻辑，<code>U:927CD0</code> 处理上传 URL 为空或失败，<code>U:928D30</code> 处理加密错误，并在 <code>U:928F2D</code> 调用 <code>U:74EE10</code> 的 HTTP 上传逻辑。后续有调用语音内容报告的分支。中间涉及异步回调，没有把所有分支证明为同一次会话。</p>
+<p><strong>判决</strong>　排除语音快捷键、预录、捕获、识别、缓存、上传与统计。不能仅删约 0.08 MiB 的 voice_engine 目录。未读取采样率、录音文件、麦克风或通信正文，不能判断本机是否命中过采样。</p><details><summary>复核本项的 13 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>U</code></td><td><code>0x8feac0</code></td><td><code>0x8feac0</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0x8fbc90</code></td><td><code>0x8fbc90</code></td><td><code>push rbp</code></td></tr><tr><td><code>U</code></td><td><code>0x90d400</code></td><td><code>0x90d400</code></td><td><code>mov [rsp+18h],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0x90ecd0</code></td><td><code>0x90ecd0</code></td><td><code>mov [rsp+18h],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0xaa51e0</code></td><td><code>0xaa51e0</code></td><td><code>mov [rsp+18h],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0xaab4c0</code></td><td><code>0xaab4c0</code></td><td><code>mov [rsp+20h],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0x92d5d0</code></td><td><code>0x92d5d0</code></td><td><code>push rbp</code></td></tr><tr><td><code>U</code></td><td><code>0x92bc40</code></td><td><code>0x92bc40</code></td><td><code>mov [rsp+20h],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0x928650</code></td><td><code>0x928650</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0x927cd0</code></td><td><code>0x927cd0</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0x928d30</code></td><td><code>0x928d30</code></td><td><code>mov rax,rsp</code></td></tr><tr><td><code>U</code></td><td><code>0x928f2d</code></td><td><code>0x928d30</code></td><td><code>call 000000000074EE10h</code></td></tr><tr><td><code>U</code></td><td><code>0x74ee10</code></td><td><code>0x74ee10</code></td><td><code>mov [rsp+10h],rbx</code></td></tr></tbody></table></details></section><section id="item20"><h3>20 语音回顾、总结和快捷键 · 移除</h3>
+<p><code>U:8B2510</code> 中有识别历史、语音快捷键和智能总结命令。<code>U:A73550</code> 有转写、HTML、正文和索引持久化的性能模板。<code>U:FCE000</code> 涉及历史标志、时长、分享、标题、URL 等内容上报字段。<code>U:8CEDD0</code> 将回顾同步作为独立设置。</p>
+<p><strong>判决</strong>　移除新建、保存、历史、分享、同步和相应统计。不会删除已有录音或读取历史来验证。只关闭语音快捷键不能覆盖回顾页面和跨设备同步。</p><details><summary>复核本项的 4 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>U</code></td><td><code>0x8b2510</code></td><td><code>0x8b2510</code></td><td><code>mov [rsp+20h],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0xa73550</code></td><td><code>0xa73550</code></td><td><code>mov [rsp+18h],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0xfce000</code></td><td><code>0xfce000</code></td><td><code>push rbp</code></td></tr><tr><td><code>U</code></td><td><code>0x8cedd0</code></td><td><code>0x8cedd0</code></td><td><code>mov [rsp+20h],rbx</code></td></tr></tbody></table></details></section><section id="item21"><h3>21 键盘、鼠标和上下文钩子 · 按用途拆分</h3>
+<p>原版中六处 update 的 SetWindowsHookExW 可进一步区分，类型按 <a href="https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setwindowshookexw">Microsoft 的 SetWindowsHookExW 定义</a> 解释。</p>
+<table>
+<thead>
+<tr>
+<th>位置</th>
+<th>逆向行为</th>
+<th>判决</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>U:73F29C</code></td>
+<td>类型 14，设置菜单、显示器和菜单窗口定位上下文</td>
+<td>随菜单测试，不能归为语音</td>
+</tr>
+<tr>
+<td><code>U:7D8875</code></td>
+<td>类型 3，窗口启禁及当前线程消息处理</td>
+<td>未确定业务归属，暂保留</td>
+</tr>
+<tr>
+<td><code>U:8CE725</code></td>
+<td>类型 13，重设语音快捷键时安装，<code>U:8CEB80</code> 有录制快捷键结束处理</td>
+<td>移除语音快捷键录入</td>
+</tr>
+<tr>
+<td><code>U:D8614D</code>、<code>U:D864CA</code>、<code>U:D88CAB</code></td>
+<td>全局鼠标、键盘安装与键盘重装。<code>U:8FF9E0</code>、<code>U:8FFF00</code> 有语音桥暂停和恢复，<code>U:D81470</code> 有语音鼠标钩子关闭逻辑</td>
+<td>去掉语音调用方，先核实共享用途</td>
+</tr>
+<tr>
+<td><code>U:D7D540</code></td>
+<td>创建探测窗口并用 RegisterHotKey 检查冲突</td>
+<td>这是冲突探测，不能据此认定持续记录按键</td>
+</tr>
+<tr>
+<td><code>T:E16E0</code></td>
+<td>鼠标点击后重新取上下文，相关路径有焦点丢失和卸载计时</td>
+<td>保留必要的光标修正，测试不取多余内容</td>
+</tr>
+</tbody>
+</table>
+<p><strong>判决</strong>　不能删除全部键盘处理或把钩子等同于键盘记录器。判定采集范围需要运行时重现触发条件，验证只观察功能结果，不记录真人按键。</p><details><summary>复核本项的 12 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>U</code></td><td><code>0x73f29c</code></td><td><code>0x73eff0</code></td><td><code>call qword ptr [10272D0h]</code></td></tr><tr><td><code>U</code></td><td><code>0x7d8875</code></td><td><code>0x7d85b0</code></td><td><code>call qword ptr [10272D0h]</code></td></tr><tr><td><code>U</code></td><td><code>0x8ce725</code></td><td><code>0x8ce610</code></td><td><code>call qword ptr [10272D0h]</code></td></tr><tr><td><code>U</code></td><td><code>0x8ceb80</code></td><td><code>0x8ceb80</code></td><td><code>mov [rsp+8],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0xd8614d</code></td><td><code>0xd860b0</code></td><td><code>call qword ptr [10272D0h]</code></td></tr><tr><td><code>U</code></td><td><code>0xd864ca</code></td><td><code>0xd863e0</code></td><td><code>call qword ptr [10272D0h]</code></td></tr><tr><td><code>U</code></td><td><code>0xd88cab</code></td><td><code>0xd88c00</code></td><td><code>call qword ptr [10272D0h]</code></td></tr><tr><td><code>U</code></td><td><code>0x8ff9e0</code></td><td><code>0x8ff9e0</code></td><td><code>mov [rsp+8],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0x8fff00</code></td><td><code>0x8fff00</code></td><td><code>push rbx</code></td></tr><tr><td><code>U</code></td><td><code>0xd81470</code></td><td><code>0xd81470</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0xd7d540</code></td><td><code>0xd7d540</code></td><td><code>mov [rsp+18h],rbx</code></td></tr><tr><td><code>T</code></td><td><code>0xe16e0</code></td><td><code>0xe16e0</code></td><td><code>mov [rsp+8],rbx</code></td></tr></tbody></table></details></section><section id="item22"><h3>22 剪贴板变更监听 · 移除后台订阅</h3>
+<p><code>S:C3860</code> 的窗口过程有建立、销毁和变更处理。<code>S:C3AF3</code> 添加监听并记录成功与否，<code>S:C3ADF</code> 移除。更新分支涉及所有者窗口、标题或进程信息及自身候选框判断。<code>S:127C20</code> 另有忽略进程配置。</p>
+<p><strong>判决</strong>　去掉后台历史、候选栏读取和跨设备剪贴板对监听的需求。没有证据表明每次变更都会读取、保存或外发。保留系统正常复制粘贴。</p><details><summary>复核本项的 4 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>S</code></td><td><code>0xc3860</code></td><td><code>0xc3860</code></td><td><code>push rbp</code></td></tr><tr><td><code>S</code></td><td><code>0xc3af3</code></td><td><code>0xc3860</code></td><td><code>call qword ptr [5609D8h]</code></td></tr><tr><td><code>S</code></td><td><code>0xc3adf</code></td><td><code>0xc3860</code></td><td><code>call qword ptr [5609D0h]</code></td></tr><tr><td><code>S</code></td><td><code>0x127c20</code></td><td><code>0x127c20</code></td><td><code>mov rax,rsp</code></td></tr></tbody></table></details></section><section id="item23"><h3>23 剪贴板读写、历史和统计 · 分开处理</h3>
+<ul>
+<li><strong>本地历史</strong>　<code>S:189480</code> 直接调用配置有效性检查 <code>S:187630</code>、文本读取 <code>S:1674A0</code>、添加条目 <code>S:1870E0</code>、过期过滤 <code>S:187890</code> 和本地保存 <code>S:188F00</code>。可见大小、时间和有效性控制。未检查本机历史内容或保存时长。</li>
+<li><strong>显式操作</strong>　<code>S:166460</code> 使用 DragQueryFileW 处理文件，<code>S:166B10</code> 读取图像，<code>S:167A70</code> 写入文本。相关函数还被其他入口共享，断掉全部读写可能破坏用户主动操作。</li>
+<li><strong>操作统计</strong>　<code>S:117830</code> 从事件参数取字符串，在 <code>S:11794C</code> 以 0xC8 即 200 为长度上限，按字节复制较短者。在 <code>S:117A69</code> 把结果赋给消息偏移 +0x18。<code>S:193CB0</code> 中对应的字段校验名称为 WtStatClipboardActionReport.content，协议字段号 4。<code>S:117AEE</code> 将序列化结果交给业务报告入口。</li>
+</ul>
+<p><strong>判决</strong>　去掉历史处理和内容统计，保留明确需要的用户主动粘贴。这里已经超过“字段名存在”的证据强度，但仍未证明传入参数一定是原始剪贴板内容，也没有证明每次复制都上报。200 是这一路径的字节上限，不能说成 200 个汉字或全部剪贴板路径的限制。</p><details><summary>复核本项的 14 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>S</code></td><td><code>0x189480</code></td><td><code>0x189480</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>S</code></td><td><code>0x187630</code></td><td><code>0x187630</code></td><td><code>push rbx</code></td></tr><tr><td><code>S</code></td><td><code>0x1674a0</code></td><td><code>0x1674a0</code></td><td><code>mov [rsp+8],rbx</code></td></tr><tr><td><code>S</code></td><td><code>0x1870e0</code></td><td><code>0x1870e0</code></td><td><code>mov [rsp+18h],rbx</code></td></tr><tr><td><code>S</code></td><td><code>0x187890</code></td><td><code>0x187890</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>S</code></td><td><code>0x188f00</code></td><td><code>0x188f00</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>S</code></td><td><code>0x166460</code></td><td><code>0x166460</code></td><td><code>mov [rsp+18h],rbx</code></td></tr><tr><td><code>S</code></td><td><code>0x166b10</code></td><td><code>0x166b10</code></td><td><code>mov [rsp+8],rbx</code></td></tr><tr><td><code>S</code></td><td><code>0x167a70</code></td><td><code>0x167a70</code></td><td><code>mov [rsp+8],rbx</code></td></tr><tr><td><code>S</code></td><td><code>0x117830</code></td><td><code>0x117830</code></td><td><code>mov [rsp+18h],rbx</code></td></tr><tr><td><code>S</code></td><td><code>0x11794c</code></td><td><code>0x117830</code></td><td><code>mov r8d,0C8h</code></td></tr><tr><td><code>S</code></td><td><code>0x117a69</code></td><td><code>0x117830</code></td><td><code>call 00000000003F0010h</code></td></tr><tr><td><code>S</code></td><td><code>0x193cb0</code></td><td><code>0x193cb0</code></td><td><code>mov [rsp+8],rbx</code></td></tr><tr><td><code>S</code></td><td><code>0x117aee</code></td><td><code>0x117830</code></td><td><code>call 0000000000160440h</code></td></tr></tbody></table></details></section><section id="item24"><h3>24 跨设备剪贴板 · 移除，保留设备组通道</h3>
+<p><code>S:DEC60</code> 检查变更序号、组和功能位，按格式调用 <code>S:E20A0</code>。后者区分文本、位图和图片文件，处理空值、重复值和不支持的格式。<code>S:DCAC0</code> 处理推送，<code>S:E0DD0</code> 有过期版本和下载失败路径。</p>
+<p>协议 SendClipboardMsgReq 组合组 ID、平台和 ClipboardMsg，后者可携带 data、binary_data、过期时间和 trace_id。另有 <code>N:32F30</code> 的推送状态统计和 <code>S:11A720</code> 的组剪贴板事件。<strong>同步正文、操作报告和交付状态是三类数据。</strong></p>
+<p><strong>判决</strong>　移除主动上传、拉取、推送内容处理和通知统计，不能停掉所有设备组通知。未确认本机开关和通信内容。</p><details><summary>复核本项的 6 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>S</code></td><td><code>0xdec60</code></td><td><code>0xdec60</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>S</code></td><td><code>0xe20a0</code></td><td><code>0xe20a0</code></td><td><code>mov [rsp+20h],rbx</code></td></tr><tr><td><code>S</code></td><td><code>0xdcac0</code></td><td><code>0xdcac0</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>S</code></td><td><code>0xe0dd0</code></td><td><code>0xe0dd0</code></td><td><code>mov rax,rsp</code></td></tr><tr><td><code>N</code></td><td><code>0x32f30</code></td><td><code>0x32f30</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>S</code></td><td><code>0x11a720</code></td><td><code>0x11a720</code></td><td><code>mov [rsp+18h],rbx</code></td></tr></tbody></table></details></section><section id="item25"><h3>25 文件传输、拖放和已绑定设备 · 移除传输，保留绑定</h3>
+<p><code>U:89E5C0</code> 分派文件上传、取消、连接已绑定设备、取传输码、下载目录等命令。<code>U:9EDA60</code> 根据调度数据初始化 P2P 或轮询。<code>U:FCAFF8</code> 注册拖放插件。已核实 U 导入 flurry，flurry 导入 WXP2PTransfer。FileTransferCredentials 描述了证书和密钥槽位，不含证书或密钥值。</p>
+<p><strong>判决</strong>　移除文件收发、传输码、拖放和右键入口。<code>U:89DA60</code> 和设置页都读取设备组信息，不能把整个设备组功能连同文件传输删掉。未观察到本机正在传文件。</p><details><summary>复核本项的 4 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>U</code></td><td><code>0x89e5c0</code></td><td><code>0x89e5c0</code></td><td><code>mov [rsp+20h],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0x9eda60</code></td><td><code>0x9eda60</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0xfcaff8</code></td><td><code>0xfcaf80</code></td><td><code>call qword ptr [10276C8h]</code></td></tr><tr><td><code>U</code></td><td><code>0x89da60</code></td><td><code>0x89da60</code></td><td><code>mov [rsp+10h],rbx</code></td></tr></tbody></table></details></section><section id="item26"><h3>26 WebView、外链和窗口管理 · 拆分</h3>
+<p><code>U:FCB316</code>、<code>U:FCB280</code>、<code>U:FCB3B8</code> 分别注册 WebView、URL 启动器和窗口管理器。<code>U:AE5A20</code> 有预加载配置，<code>U:8EABD0</code> 有 WebView 运行时及支持状态报告入口，<code>U:B19D70</code> 有语音回顾页面同步。</p>
+<p><strong>判决</strong>　移除已确定无关的页面和预加载。登录、授权和设置对 WebView 的依赖尚未在干净系统验证，暂保留共享宿主。不能由 DLL 已加载推断浏览器已常驻或访问了外部页面。</p><details><summary>复核本项的 6 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>U</code></td><td><code>0xfcb316</code></td><td><code>0xfcaf80</code></td><td><code>call qword ptr [1027B90h]</code></td></tr><tr><td><code>U</code></td><td><code>0xfcb280</code></td><td><code>0xfcaf80</code></td><td><code>call qword ptr [1027B80h]</code></td></tr><tr><td><code>U</code></td><td><code>0xfcb3b8</code></td><td><code>0xfcaf80</code></td><td><code>call qword ptr [1027C20h]</code></td></tr><tr><td><code>U</code></td><td><code>0xae5a20</code></td><td><code>0xae5a20</code></td><td><code>sub rsp,58h</code></td></tr><tr><td><code>U</code></td><td><code>0x8eabd0</code></td><td><code>0x8eabd0</code></td><td><code>mov [rsp+8],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0xb19d70</code></td><td><code>0xb19d70</code></td><td><code>mov rax,rsp</code></td></tr></tbody></table></details></section><section id="item27"><h3>27 显示器定位与图像复制 · 保留绘图</h3>
+<p><code>U:FCB146</code> 注册 ScreenRetriever。<code>U:75B8F0</code> 的 OnPaint 结合窗口矩形、兼容绘图设备、位图、BitBlt 和还原操作，符合窗口绘制。<code>U:7FCBB0</code> 也同时处理文字颜色和绘图原点。多屏定位与候选框必需的窗口绘制要保留。</p>
+<p><strong>判决</strong>　当前证据无法支持“后台截屏上传”的指控，也没有覆盖所有图像来源。移除界面后再评估对应绘制资源，不能按 BitBlt 名字直接删除。</p><details><summary>复核本项的 3 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>U</code></td><td><code>0xfcb146</code></td><td><code>0xfcaf80</code></td><td><code>call qword ptr [1027B60h]</code></td></tr><tr><td><code>U</code></td><td><code>0x75b8f0</code></td><td><code>0x75b8f0</code></td><td><code>mov [rsp+20h],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0x7fcbb0</code></td><td><code>0x7fcbb0</code></td><td><code>mov [rsp+8],rbx</code></td></tr></tbody></table></details></section><section id="group34"><h2>遥测、诊断和设备身份</h2></section><section id="item28"><h3>28 Flutter Sentry · 移除，收益有限</h3>
+<p><code>U:FCB1E8</code> 调用注册函数，<code>E:3DB0</code> 进入插件初始化，<code>E:2BC0</code> 引用 sentry_flutter。插件普通导入表仅见 Flutter 和系统核心库。当前证据能确认原版加载、注册和消息通道，不能直接把所有 Sentry 外发归给插件。</p>
+<p><strong>判决</strong>　sentry 和 both 实验副本去掉此导入和注册点。它们没有触及 29 的原生路径，也没有触及 30–34 的统计路径。未验证 Flutter 端对缺失插件的反应。</p><details><summary>复核本项的 3 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>U</code></td><td><code>0xfcb1e8</code></td><td><code>0xfcaf80</code></td><td><code>call qword ptr [1027B70h]</code></td></tr><tr><td><code>E</code></td><td><code>0x3db0</code></td><td><code>0x3db0</code></td><td><code>push rbx</code></td></tr><tr><td><code>E</code></td><td><code>0x2bc0</code></td><td><code>0x2bc0</code></td><td><code>mov [rsp+10h],rbx</code></td></tr></tbody></table></details></section><section id="item29"><h3>29 原生崩溃收集与独立异常 HTTP · 移除外发，保留必要错误恢复</h3>
+<p><strong>转储路径</strong>　<code>U:6D62A0</code>、<code>S:B9D60</code>、<code>R:8F510</code> 都引用 CrashSender、崩溃目录和 wetype.weixin.qq.com 的 /sentry/api/14/minidump_v2/。从原版 CrashRpt1500.dll 的导出表反查，序号 7、29、18 分别为 crInstallW、crSetCrashCallbackW、crAddPropertyW。<code>U:6D5580</code>、<code>S:B9020</code>、<code>R:8E730</code> 的回调拼接版本、进程、环境、崩溃种类和 user.id 的模板。<code>U:ABC7E0</code> 还有根据网络状态设置崩溃上报选项的分支。</p>
+<p><strong>独立 HTTP 路径</strong>　<code>S:162BC0</code> 的 ReportExceptionToSentry 另组装 application/x-sentry-envelope，模板包括错误消息、版本、环境、用户标识槽位和进程标签。<code>S:1635B2</code> 直接调用 <code>S:1BE230</code> 的异步 HTTP POST，目标路径为 /sentry/api/14/envelope/。这段代码位于 S 内，和 Flutter 插件分处不同进程。</p>
+<p><strong>判决</strong>　两路分别验收。没有观察到本机产生转储或成功发送，也没有证明 user.id 的实际取值。保留崩溃恢复及本地最小错误码，不保留包含正文的诊断记录。不触发真实崩溃，不把日志或转储装进发布包。</p><details><summary>复核本项的 10 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>U</code></td><td><code>0x6d62a0</code></td><td><code>0x6d62a0</code></td><td><code>mov rax,rsp</code></td></tr><tr><td><code>S</code></td><td><code>0xb9d60</code></td><td><code>0xb9d60</code></td><td><code>mov rax,rsp</code></td></tr><tr><td><code>R</code></td><td><code>0x8f510</code></td><td><code>0x8f510</code></td><td><code>mov rax,rsp</code></td></tr><tr><td><code>U</code></td><td><code>0x6d5580</code></td><td><code>0x6d5580</code></td><td><code>mov rax,rsp</code></td></tr><tr><td><code>S</code></td><td><code>0xb9020</code></td><td><code>0xb9020</code></td><td><code>mov rax,rsp</code></td></tr><tr><td><code>R</code></td><td><code>0x8e730</code></td><td><code>0x8e730</code></td><td><code>mov rax,rsp</code></td></tr><tr><td><code>U</code></td><td><code>0xabc7e0</code></td><td><code>0xabc7e0</code></td><td><code>mov [rsp+8],rbx</code></td></tr><tr><td><code>S</code></td><td><code>0x162bc0</code></td><td><code>0x162bc0</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>S</code></td><td><code>0x1635b2</code></td><td><code>0x162bc0</code></td><td><code>call 00000000001BE230h</code></td></tr><tr><td><code>S</code></td><td><code>0x1be230</code></td><td><code>0x1be230</code></td><td><code>push rbx</code></td></tr></tbody></table></details></section><section id="item30"><h3>30 单事件报告 · 移除非必要事件，保留业务通信</h3>
+<table>
+<thead>
+<tr>
+<th>进程</th>
+<th>单条报告调用</th>
+<th>启动报告缓存</th>
+<th>生成设备码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U</td>
+<td><code>U:ABDF92</code></td>
+<td><code>U:AC4B98</code></td>
+<td><code>U:AB00BF</code></td>
+</tr>
+<tr>
+<td>S</td>
+<td><code>S:1603AF</code></td>
+<td><code>S:15DE84</code></td>
+<td><code>S:12548C</code>、<code>S:12562E</code></td>
+</tr>
+<tr>
+<td>R</td>
+<td><code>R:51341E</code></td>
+<td><code>R:511D37</code></td>
+<td><code>R:1687FB</code></td>
+</tr>
+</tbody>
+</table>
+<p>以 S 为例，事件构造函数调用 <code>S:160440</code>，它转至 <code>S:160070</code>。后者比较内部状态并在可达分支调用 B 的 business_report_single。<code>B:F0210</code> 检查业务初始化并引用事件标识和长度。U、R 有各自封装。<code>U:ABDDAC</code>、<code>S:1600AA</code>、<code>R:513238</code> 都有与数值 2 的比较，相等时跳过表内单条报告调用。没有把数值 2 直接等同于设置页的某个中文选项。</p>
+<p><strong>判决</strong>　从事件生成端区分统计和业务，保留正常词库请求。找到调用点证明代码有条件提交事件，不能证明该实例执行过，也不能跳过缓存、采样、请求失败等条件直接断言服务端收到。</p><details><summary>复核本项的 16 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>U</code></td><td><code>0xabdf92</code></td><td><code>0xabdd70</code></td><td><code>call 0000000000BF0D98h</code></td></tr><tr><td><code>U</code></td><td><code>0xac4b98</code></td><td><code>0xac4690</code></td><td><code>call 0000000000BF0D9Eh</code></td></tr><tr><td><code>U</code></td><td><code>0xab00bf</code></td><td><code>0xaaf8e0</code></td><td><code>call 0000000000BF0D62h</code></td></tr><tr><td><code>S</code></td><td><code>0x1603af</code></td><td><code>0x160070</code></td><td><code>call 0000000000366FAEh</code></td></tr><tr><td><code>S</code></td><td><code>0x15de84</code></td><td><code>0x15dd10</code></td><td><code>call 0000000000366FB4h</code></td></tr><tr><td><code>S</code></td><td><code>0x12548c</code></td><td><code>0x124cc0</code></td><td><code>call 0000000000366F6Ch</code></td></tr><tr><td><code>S</code></td><td><code>0x12562e</code></td><td><code>0x124cc0</code></td><td><code>call 0000000000366F6Ch</code></td></tr><tr><td><code>R</code></td><td><code>0x51341e</code></td><td><code>0x513200</code></td><td><code>call 00000000005244C9h</code></td></tr><tr><td><code>R</code></td><td><code>0x511d37</code></td><td><code>0x511b80</code></td><td><code>call 00000000005244CFh</code></td></tr><tr><td><code>R</code></td><td><code>0x1687fb</code></td><td><code>0x1681c0</code></td><td><code>call 00000000003122CCh</code></td></tr><tr><td><code>S</code></td><td><code>0x160440</code></td><td><code>0x160440</code></td><td><code>sub rsp,48h</code></td></tr><tr><td><code>S</code></td><td><code>0x160070</code></td><td><code>0x160070</code></td><td><code>mov rax,rsp</code></td></tr><tr><td><code>B</code></td><td><code>0xf0210</code></td><td><code>0xf0210</code></td><td><code>mov [rsp+20h],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0xabddac</code></td><td><code>0xabdd70</code></td><td><code>cmp eax,2</code></td></tr><tr><td><code>S</code></td><td><code>0x1600aa</code></td><td><code>0x160070</code></td><td><code>cmp eax,2</code></td></tr><tr><td><code>R</code></td><td><code>0x513238</code></td><td><code>0x513200</code></td><td><code>cmp eax,2</code></td></tr></tbody></table></details></section><section id="item31"><h3>31 缓存、抽样、延迟和重试 · 移除，不误伤同步通知</h3>
+<p><code>S:15DD10</code>、<code>R:511B80</code>、<code>U:AC4690</code> 在已初始化时处理状态变化。状态 0、1 有启动缓存的路径，2 走停止路径。S 和 R 在相邻分支同时处理网络通知开关。不能直接删除整个状态处理函数。</p>
+<p><code>B:E2940</code> 构造插入 LOG_CONTENT、LOG_COUNT 的 SQL。<code>B:E6430</code> 检查 safe_mode、auto_report_cache，从表中限量取记录，再调用 <code>B:E3500</code>。该函数在 <code>B:E3705</code> 使用网络任务接口，并有重试计数更新。<code>B:E5380</code> 出现延迟计时处理。R 的 <code>R:512780</code> 解析组和条目采样率，<code>R:514650</code> 和 <code>R:5151F0</code> 有恢复和持久化采样配置的路径。</p>
+<p><strong>判决</strong>　去掉非必要事件的排队、持久化、唤醒与补发。不能推断所有单条事件都一定落盘。没有打开本机报告数据库。只看短时无网络不足以验收，需覆盖静置、重启和重连。</p><details><summary>复核本项的 11 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>S</code></td><td><code>0x15dd10</code></td><td><code>0x15dd10</code></td><td><code>mov [rsp+8],rbx</code></td></tr><tr><td><code>R</code></td><td><code>0x511b80</code></td><td><code>0x511b80</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0xac4690</code></td><td><code>0xac4690</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>B</code></td><td><code>0xe2940</code></td><td><code>0xe2940</code></td><td><code>mov [rsp+18h],rbx</code></td></tr><tr><td><code>B</code></td><td><code>0xe6430</code></td><td><code>0xe6430</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>B</code></td><td><code>0xe3500</code></td><td><code>0xe3500</code></td><td><code>push rbp</code></td></tr><tr><td><code>B</code></td><td><code>0xe3705</code></td><td><code>0xe3500</code></td><td><code>call 00000000000F4749h</code></td></tr><tr><td><code>B</code></td><td><code>0xe5380</code></td><td><code>0xe5380</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>R</code></td><td><code>0x512780</code></td><td><code>0x512780</code></td><td><code>mov rax,rsp</code></td></tr><tr><td><code>R</code></td><td><code>0x514650</code></td><td><code>0x514650</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>R</code></td><td><code>0x5151f0</code></td><td><code>0x5151f0</code></td><td><code>mov [rsp+8],rbx</code></td></tr></tbody></table></details></section><section id="item32"><h3>32 配置、性能、使用统计与输入焦点 · 移除统计，保留功能控制</h3>
+<table>
+<thead>
+<tr>
+<th>位置</th>
+<th>代码行为</th>
+<th>最小化判决</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>S:114FB0</code></td>
+<td>取语音设置失败时尝试重试或报告未知，准备 PC 开关状态事件。协议含键盘类型、双拼方案、字号和语音设置等</td>
+<td>删报告，保留设置本身</td>
+</tr>
+<tr>
+<td><code>R:156EB0</code>、<code>R:158700</code></td>
+<td>采样 CPU、内存、硬件能力，按按键处理、候选准备、传输和绘制阶段计算耗时，有 P95 和慢操作标签</td>
+<td>去掉上报，必要时保留本地计时。此路径不能证明记录了具体按键原文</td>
+</tr>
+<tr>
+<td><code>S:1164C0</code>、<code>U:ADB500</code>、<code>R:158520</code></td>
+<td>三个进程分别引用进程性能事件</td>
+<td>去掉统计，不能据同名事件假设负载完全相同</td>
+</tr>
+<tr>
+<td><code>T:1083E0</code>、<code>U:6EB530</code></td>
+<td>T 查找 update 工具窗并发消息，U 的消息处理含键盘失焦报告。协议含切换前后应用标识</td>
+<td>保留焦点切换，去掉统计。异步消息未在本机逐条关联</td>
+</tr>
+<tr>
+<td><code>S:11AA20</code>、<code>S:11B490</code></td>
+<td>键盘激活和重新获取上下文的事件，后者定义次数、差异率和失败计数</td>
+<td>保留纠正光标状态，去掉行为报告</td>
+</tr>
+</tbody>
+</table><details><summary>复核本项的 10 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>S</code></td><td><code>0x114fb0</code></td><td><code>0x114fb0</code></td><td><code>mov rax,rsp</code></td></tr><tr><td><code>R</code></td><td><code>0x156eb0</code></td><td><code>0x156eb0</code></td><td><code>mov rax,rsp</code></td></tr><tr><td><code>R</code></td><td><code>0x158700</code></td><td><code>0x158700</code></td><td><code>push rbp</code></td></tr><tr><td><code>S</code></td><td><code>0x1164c0</code></td><td><code>0x1164c0</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0xadb500</code></td><td><code>0xadb500</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>R</code></td><td><code>0x158520</code></td><td><code>0x158520</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>T</code></td><td><code>0x1083e0</code></td><td><code>0x1083e0</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0x6eb530</code></td><td><code>0x6eb530</code></td><td><code>push rbp</code></td></tr><tr><td><code>S</code></td><td><code>0x11aa20</code></td><td><code>0x11aa20</code></td><td><code>mov [rsp+18h],rbx</code></td></tr><tr><td><code>S</code></td><td><code>0x11b490</code></td><td><code>0x11b490</code></td><td><code>mov [rsp+18h],rbx</code></td></tr></tbody></table></details></section><section id="item33"><h3>33 云结果使用统计 · 移除，保留普通选词</h3>
+<p><code>L:339AC0</code> 引用 ReportCloudResultEmitType 和 CommonReportWithUin。S 的 <code>S:117BE0</code> 和 <code>S:119C80</code> 还处理云候选点击、常用语事件。WtStatCloudCandidateActionReport 定义请求 ID、索引、候选长度、音节长度、耗时、来源等。这里的长度字段不能直接解释为候选原文。</p>
+<p><strong>判决</strong>　去掉结果归因和点击统计。<code>S:1A8860</code> 的普通候选选择仍保留。云点击的协议与下一项可容纳文本的候选报告需要分别检查。</p><details><summary>复核本项的 4 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>L</code></td><td><code>0x339ac0</code></td><td><code>0x339ac0</code></td><td><code>push rbp</code></td></tr><tr><td><code>S</code></td><td><code>0x117be0</code></td><td><code>0x117be0</code></td><td><code>mov rax,rsp</code></td></tr><tr><td><code>S</code></td><td><code>0x119c80</code></td><td><code>0x119c80</code></td><td><code>push rbp</code></td></tr><tr><td><code>S</code></td><td><code>0x1a8860</code></td><td><code>0x1a8860</code></td><td><code>mov [rsp+18h],rbx</code></td></tr></tbody></table></details></section><section id="item34"><h3>34 候选内容、上屏及删除行为 · 优先排除内容报告</h3>
+<p><strong>A. 候选点击。</strong> 在 <code>S:117BE0</code> 内可看到消息初始化和字段赋值。按生成的字段校验代码 <code>S:18DB20</code> 反查对象偏移，再与 WtStatCandidateClickReport 描述符核对，得到下表。偏移只对这版这个消息类型成立。</p>
+<table>
+<thead>
+<tr>
+<th>协议字段</th>
+<th style="text-align: right;">字段号</th>
+<th>对象偏移</th>
+<th>构造证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>candidate_word</td>
+<td style="text-align: right;">2</td>
+<td>+0x18</td>
+<td><code>S:117DD8</code> 从事件对象复制字符串</td>
+</tr>
+<tr>
+<td>candidate_input</td>
+<td style="text-align: right;">5</td>
+<td>+0x20</td>
+<td><code>S:118047</code> 使用前面生成的临时字符串</td>
+</tr>
+<tr>
+<td>candidate_top_words</td>
+<td style="text-align: right;">7</td>
+<td>+0x30</td>
+<td><code>S:118C6E</code> 写入另一个临时字符串</td>
+</tr>
+<tr>
+<td>app_name</td>
+<td style="text-align: right;">13</td>
+<td>+0x50</td>
+<td><code>S:117DB0</code> 从事件对象复制字符串</td>
+</tr>
+<tr>
+<td>edittext_content</td>
+<td style="text-align: right;">12</td>
+<td>+0x48</td>
+<td>在字段校验与协议中存在，本轮未确认这处构造函数填写该字段</td>
+</tr>
+</tbody>
+</table>
+<p>消息交给 <code>S:118D92</code> 的业务报告调用。另一个 candidate_user_click 事件有自己的 <code>S:119192</code> 调用。不能把两种消息的全部字段混成同一个载荷，也不能据这些赋值判断传入值是否为空、截断、变换或已脱敏。</p>
+<p><strong>B. 删除后的事件。</strong> <code>L:2452F0</code> 的 ReportDropAfterEmit::DoReportIfNeed 先处理选词次数、删除数量、词来源和上下文长度等。<code>L:2459EB</code> 之后存在条件分支，<code>L:245A1C</code> 可以跳过内容段。该段使用 delete_candidate_word、emit_candidate_input、emit_candidate_word、context 这四个键，构造 ContentDeleteReport，<code>L:245D0E</code> 交给 <code>L:2284A0</code>。它与较早的 UserDeleteReport 分开。未确认精确采样策略和最终接收方。</p>
+<p><strong>C. 引擎的上屏报告请求。</strong> <code>L:35D4C0</code> 有队列空值和时间相关的提前返回分支，引用 report_emit_input，并在 <code>L:35D930</code> 调用公共请求入口。能确认它可进入网络任务提交路径。<strong>没有证明 A 或 B 的具体字符串会原样进入 C</strong>。L 缺少本次可解析的对应完整协议描述符，无法还原每一个请求字段。</p>
+<p><strong>判决</strong>　排除点击内容、删除上下文和非必要上屏报告。保留本地撤销、词频学习和个人词库同步。验收时用公开构造的无意义词分别测试选词、撤销和同步，不能把调用发生等同于成功外发。</p><details><summary>复核本项的 15 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>S</code></td><td><code>0x117be0</code></td><td><code>0x117be0</code></td><td><code>mov rax,rsp</code></td></tr><tr><td><code>S</code></td><td><code>0x18db20</code></td><td><code>0x18db20</code></td><td><code>mov [rsp+8],rbx</code></td></tr><tr><td><code>S</code></td><td><code>0x117dd8</code></td><td><code>0x117be0</code></td><td><code>call 00000000003F0010h</code></td></tr><tr><td><code>S</code></td><td><code>0x118047</code></td><td><code>0x117be0</code></td><td><code>call 00000000003F0010h</code></td></tr><tr><td><code>S</code></td><td><code>0x118c6e</code></td><td><code>0x117be0</code></td><td><code>call 00000000003F0010h</code></td></tr><tr><td><code>S</code></td><td><code>0x117db0</code></td><td><code>0x117be0</code></td><td><code>call 00000000003F0010h</code></td></tr><tr><td><code>S</code></td><td><code>0x118d92</code></td><td><code>0x117be0</code></td><td><code>call 0000000000160440h</code></td></tr><tr><td><code>S</code></td><td><code>0x119192</code></td><td><code>0x117be0</code></td><td><code>call 0000000000160440h</code></td></tr><tr><td><code>L</code></td><td><code>0x2452f0</code></td><td><code>0x2452f0</code></td><td><code>mov [rsp+20h],rbx</code></td></tr><tr><td><code>L</code></td><td><code>0x2459eb</code></td><td><code>0x2452f0</code></td><td><code>cmp byte ptr [rdi+0D89h],0</code></td></tr><tr><td><code>L</code></td><td><code>0x245a1c</code></td><td><code>0x2452f0</code></td><td><code>je near ptr 0000000000245D13h</code></td></tr><tr><td><code>L</code></td><td><code>0x245d0e</code></td><td><code>0x2452f0</code></td><td><code>call 00000000002284A0h</code></td></tr><tr><td><code>L</code></td><td><code>0x2284a0</code></td><td><code>0x2284a0</code></td><td><code>mov rax,rsp</code></td></tr><tr><td><code>L</code></td><td><code>0x35d4c0</code></td><td><code>0x35d4c0</code></td><td><code>push rbp</code></td></tr><tr><td><code>L</code></td><td><code>0x35d930</code></td><td><code>0x35d4c0</code></td><td><code>call 0000000000822D90h</code></td></tr></tbody></table></details></section><section id="item35"><h3>35 设备码、共享身份与授权 · 隔离保留最低需求</h3>
+<p><code>U:AAF8E0</code>、<code>S:124CC0</code>、<code>R:1681C0</code> 都引用 WeTypeSharedData.pb 和共享访问锁，存在读文件、解析、生成设备码和保存分支。WeTypeSharedData 描述符区分 uin、need_transfer、device_code_update、device_code_server、device_code_engine、device_code_render、channel_id 和 voice_settings。<code>S:1AEFB0</code> 调用 wxime_network_login 并有设备码相关模板。</p>
+<p><strong>判决</strong>　共享设备码、账号标识、访问令牌是不同的数据。尚未定位真实同步令牌保存处，无需查找用户的令牌。整类排除共享状态、配置与身份文件，不复制到实验版，不通过预填值替用户授权。保留同步必需的设备识别，去掉非必要统计对身份的附加使用。</p><details><summary>复核本项的 4 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>U</code></td><td><code>0xaaf8e0</code></td><td><code>0xaaf8e0</code></td><td><code>mov [rsp+18h],rbx</code></td></tr><tr><td><code>S</code></td><td><code>0x124cc0</code></td><td><code>0x124cc0</code></td><td><code>mov [rsp+8],rbx</code></td></tr><tr><td><code>R</code></td><td><code>0x1681c0</code></td><td><code>0x1681c0</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>S</code></td><td><code>0x1aefb0</code></td><td><code>0x1aefb0</code></td><td><code>mov [rsp+18h],rbx</code></td></tr></tbody></table></details></section><section id="item36"><h3>36 系统、窗口和网络环境信息 · 仅按需保留</h3>
+<p><code>U:DAD210</code> 调用 GetComputerNameExW，名称可用于设备显示，<code>U:8A3900</code> 有相应取名调用。<code>S:93DD0</code> 也被普通及热词更新检查调用。<code>U:DAAF10</code>、<code>S:929F0</code>、<code>R:32A950</code> 读取系统用户名，尚未证明被填入哪一条出站消息。</p>
+<p><code>U:A11E60</code> 遍历网卡并处理本地地址，<code>U:AB3590</code> 被网络稳定状态处理调用。<code>U:911C60</code> 在语音相关上下文使用 GetLastInputInfo 与系统计时，不能由此推出按键文本。<code>S:165FB0</code> 取得剪贴板所有者和进程信息。</p>
+<p><strong>判决</strong>　设备关联只保留必要的设备名和网络可用性检查。移除随语音、文件传输和剪贴板历史而来的探测。尚无证据支持“采集所有窗口内容”或“上传用户名”的断言。</p><details><summary>复核本项的 10 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>U</code></td><td><code>0xdad210</code></td><td><code>0xdad210</code></td><td><code>push rbx</code></td></tr><tr><td><code>U</code></td><td><code>0x8a3900</code></td><td><code>0x8a3900</code></td><td><code>mov rax,rsp</code></td></tr><tr><td><code>S</code></td><td><code>0x93dd0</code></td><td><code>0x93dd0</code></td><td><code>push rbx</code></td></tr><tr><td><code>U</code></td><td><code>0xdaaf10</code></td><td><code>0xdaaf10</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>S</code></td><td><code>0x929f0</code></td><td><code>0x929f0</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>R</code></td><td><code>0x32a950</code></td><td><code>0x32a950</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0xa11e60</code></td><td><code>0xa11e60</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0xab3590</code></td><td><code>0xab3590</code></td><td><code>mov [rsp+18h],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0x911c60</code></td><td><code>0x911c60</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>S</code></td><td><code>0x165fb0</code></td><td><code>0x165fb0</code></td><td><code>mov [rsp+8],rbx</code></td></tr></tbody></table></details></section><section id="item37"><h3>37 共用网络请求与独立网络统计 · 拆分，不按 IP 封禁</h3>
+<p>真实调用关系说明按进程或 DLL 一刀切会伤及词库同步。表中调用点都指向 <code>L:822D90</code>，该函数继续调用 <code>L:822760</code>，再由 <code>L:8229EF</code> 转至 ime_net 的 net_start_task_with_option。</p>
+<table>
+<thead>
+<tr>
+<th>来源</th>
+<th>调用位置</th>
+<th>判决</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>增量拉取</td>
+<td><code>L:4C2A87</code></td>
+<td>保留</td>
+</tr>
+<tr>
+<td>增量推送</td>
+<td><code>L:4C35D6</code></td>
+<td>保留</td>
+</tr>
+<tr>
+<td>全量同步信息发布、查询</td>
+<td><code>L:4B5004</code>、<code>L:4B37C6</code></td>
+<td>保留命令 43、44</td>
+</tr>
+<tr>
+<td>设备组文件授权</td>
+<td><code>L:632080</code></td>
+<td>保留命令 60 中的业务 5</td>
+</tr>
+<tr>
+<td>重置状态的查询、推送</td>
+<td><code>L:27EABC</code>、<code>L:27ED7C</code></td>
+<td>保留命令 34 的清空查询和命令 45</td>
+</tr>
+<tr>
+<td>静默上传授权、完成通知</td>
+<td><code>L:2F0944</code>、<code>L:2F037C</code></td>
+<td>业务 9 和通知 59 保留原行为，待双端对照</td>
+</tr>
+<tr>
+<td>上屏报告</td>
+<td><code>L:35D930</code></td>
+<td>排除</td>
+</tr>
+</tbody>
+</table>
+<p>U、S、R 另有 business_net_start_task_with_option 路径。<code>N:36CD0</code> 还包含网络请求统计的数据计数和任务标识，<code>N:35080</code> 处理报告响应。<code>N:37CA0</code> 引用 wetype.weixin.qq.com 及 wetype995.weixin.qq.com。没有把当前连接归因到具体接口或域名。</p>
+<p><strong>判决</strong>　保留必要的授权、同步和通知，分离统计调用。全断网能验证离线输入，不能验证“无遥测且保留同步”。同一 IP 上可能有多种业务。</p><details><summary>复核本项的 16 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>L</code></td><td><code>0x822d90</code></td><td><code>0x822d90</code></td><td><code>mov rax,rsp</code></td></tr><tr><td><code>L</code></td><td><code>0x822760</code></td><td><code>0x822760</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>L</code></td><td><code>0x8229ef</code></td><td><code>0x822760</code></td><td><code>call 000000000082423Ah</code></td></tr><tr><td><code>L</code></td><td><code>0x4c2a87</code></td><td><code>0x4c24e0</code></td><td><code>call 0000000000822D90h</code></td></tr><tr><td><code>L</code></td><td><code>0x4c35d6</code></td><td><code>0x4c2c60</code></td><td><code>call 0000000000822D90h</code></td></tr><tr><td><code>L</code></td><td><code>0x4b5004</code></td><td><code>0x4b4d90</code></td><td><code>call 0000000000822D90h</code></td></tr><tr><td><code>L</code></td><td><code>0x4b37c6</code></td><td><code>0x4b3560</code></td><td><code>call 0000000000822D90h</code></td></tr><tr><td><code>L</code></td><td><code>0x632080</code></td><td><code>0x6319f0</code></td><td><code>call 0000000000822D90h</code></td></tr><tr><td><code>L</code></td><td><code>0x27eabc</code></td><td><code>0x27e650</code></td><td><code>call 0000000000822D90h</code></td></tr><tr><td><code>L</code></td><td><code>0x27ed7c</code></td><td><code>0x27ebe0</code></td><td><code>call 0000000000822D90h</code></td></tr><tr><td><code>L</code></td><td><code>0x2f0944</code></td><td><code>0x2f0440</code></td><td><code>call 0000000000822D90h</code></td></tr><tr><td><code>L</code></td><td><code>0x2f037c</code></td><td><code>0x2f0130</code></td><td><code>call 0000000000822D90h</code></td></tr><tr><td><code>L</code></td><td><code>0x35d930</code></td><td><code>0x35d4c0</code></td><td><code>call 0000000000822D90h</code></td></tr><tr><td><code>N</code></td><td><code>0x36cd0</code></td><td><code>0x36cd0</code></td><td><code>mov [rsp+18h],rbx</code></td></tr><tr><td><code>N</code></td><td><code>0x35080</code></td><td><code>0x35080</code></td><td><code>push rbx</code></td></tr><tr><td><code>N</code></td><td><code>0x37ca0</code></td><td><code>0x37ca0</code></td><td><code>push rbp</code></td></tr></tbody></table></details></section><section id="item38"><h3>38 表情资源 HTTP 和本地缓存 · 移除专用下载</h3>
+<p><code>R:127090</code> 使用 WeType Native Emoji/1.0 标识，依次涉及 URL 分解、超时、连接、请求、响应头、读数据、创建缓存目录、临时文件与重命名。<code>R:129850</code> 调用该例程，也引用缓存读取、解密、解码和下载。</p>
+<p><strong>判决</strong>　这是有明确表情资源上下文的 HTTP 路径。将它单独归到遥测的证据不足。去掉在线表情后移除对应下载和缓存写入，保留候选窗口的普通绘制。未确认本机 R 的现有连接来自这条路径。</p><details><summary>复核本项的 2 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>R</code></td><td><code>0x127090</code></td><td><code>0x127090</code></td><td><code>push rbp</code></td></tr><tr><td><code>R</code></td><td><code>0x129850</code></td><td><code>0x129850</code></td><td><code>push rbp</code></td></tr></tbody></table></details></section><section id="item39"><h3>39 常用语、语音回顾和其他设备组状态 · 默认只保留个人词库</h3>
+<p><code>U:8CEDD0</code> 把四个布尔值分别交给设置界面。<code>S:DF0E0</code> 中 hot_word_current_ver、user_dict_current_ver、clip_board_msg_version 各有独立状态。<code>L:2933E0</code> 处理常用语拉取、组 ID、版本比较、过大数据跳过，<code>S:DCAC0</code> 处理常用语版本变化。</p>
+<p>GroupInfo 同时定义设备列表、剪贴板、常用语和 func_switch。SetGroupFuncSwitchReq 带组 ID 和功能位。常用语在 <code>L:293A16</code> 写入查询过滤值 4，在 <code>L:293C10</code> 提交命令 34。个人词库使用同一命令来查询清空状态，过滤值 32。组推送事件 9 通知功能变化，与对象存储授权里的业务类型 9 属于不同字段。不能按裸编号全局过滤。界面“常用语”和引擎热词的所有映射仍需对照验证。</p>
+<p><strong>判决</strong>　保留个人词库及设备关联，默认不启用常用语跨端同步。保留本地手工短语。禁用语音回顾和剪贴板跨端处理。不得在安装或启动时擅自向用户已有设备组写入整组开关。</p><details><summary>复核本项的 6 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>U</code></td><td><code>0x8cedd0</code></td><td><code>0x8cedd0</code></td><td><code>mov [rsp+20h],rbx</code></td></tr><tr><td><code>S</code></td><td><code>0xdf0e0</code></td><td><code>0xdf0e0</code></td><td><code>mov [rsp+18h],rbx</code></td></tr><tr><td><code>L</code></td><td><code>0x2933e0</code></td><td><code>0x2933e0</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>S</code></td><td><code>0xdcac0</code></td><td><code>0xdcac0</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>L</code></td><td><code>0x293a16</code></td><td><code>0x2933e0</code></td><td><code>mov qword ptr [rbp+0C0h],4</code></td></tr><tr><td><code>L</code></td><td><code>0x293c10</code></td><td><code>0x2933e0</code></td><td><code>call 0000000000822D90h</code></td></tr></tbody></table></details></section><section id="item40"><h3>40 双版本共存与数据隔离 · 未满足独立安装条件</h3>
+<p>本机两个注册表视图都是简体中文 0804，使用相同的服务 CLSID <code>86598FB9-66A2-463E-B9C2-AEB906D477AD</code> 和配置 GUID <code>607FDF85-FCC8-4DBD-A365-41296F980C9C</code>。微软的 <a href="https://learn.microsoft.com/en-us/windows/win32/api/msctf/nf-msctf-itfinputprocessorprofilemgr-registerprofile">RegisterProfile 接口</a>按文本服务、语言与配置注册。更换签名不能单独创建第二个入口。</p>
+<table>
+<thead>
+<tr>
+<th>原版文件</th>
+<th style="text-align: right;">CLSID 文件偏移</th>
+<th style="text-align: right;">配置 GUID 文件偏移</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>System32/wetype_tip.dll</td>
+<td style="text-align: right;">1F84D8</td>
+<td style="text-align: right;">1F84E8</td>
+</tr>
+<tr>
+<td>SysWOW64/wetype_tip.dll</td>
+<td style="text-align: right;">1B44F4</td>
+<td style="text-align: right;">1B4504</td>
+</tr>
+<tr>
+<td>WetypeCore/x64/wetype_tip_core.dll</td>
+<td style="text-align: right;">3A2458</td>
+<td style="text-align: right;">3A2468</td>
+</tr>
+<tr>
+<td>WetypeCore/x86/wetype_tip_core.dll</td>
+<td style="text-align: right;">32CE80</td>
+<td style="text-align: right;">32CE90</td>
+</tr>
+<tr>
+<td>wetype_update.exe</td>
+<td style="text-align: right;">126A0A0</td>
+<td style="text-align: right;">126A0B0</td>
+</tr>
+</tbody>
+</table>
+<p><code>U:6D4D90</code> 用互斥量及窗口定位现有实例。<code>U:D78470</code>、<code>T:179EC0</code> 有命名互斥量相关前缀，<code>T:1404B0</code> 和 <code>R:89B60</code> 有共享管道角色名。<code>U:AAE720</code> 涉及 WetypeMultiProcessInfo，<code>U:6BE950</code> 涉及 WetypeUpdateInfo。相同字符串提示碰撞风险，实际名称还可能含用户或会话后缀。</p>
+<p><strong>判决</strong>　独立注册仅解决系统入口。还要分离程序与卸载路径、两套位数的核心、服务、进程发现、窗口、互斥量、管道、配置目录以及身份存储。即使安装包不含令牌，若测试版复用本机原版共享存储，也可能继承账号。只有空白账户与原版已关联账户两个场景均验证为首次未绑定、切换时引擎路径正确、单独卸载不影响原版之后，才能称为共存版。</p><details><summary>复核本项的 7 个地址</summary><table><thead><tr><th>模块</th><th>位置</th><th>所属范围起点</th><th>该处指令</th></tr></thead><tbody><tr><td><code>U</code></td><td><code>0x6d4d90</code></td><td><code>0x6d4d90</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0xd78470</code></td><td><code>0xd78470</code></td><td><code>mov [rsp+18h],rbx</code></td></tr><tr><td><code>T</code></td><td><code>0x179ec0</code></td><td><code>0x179ec0</code></td><td><code>mov [rsp+18h],rbx</code></td></tr><tr><td><code>T</code></td><td><code>0x1404b0</code></td><td><code>0x1404b0</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>R</code></td><td><code>0x89b60</code></td><td><code>0x89b60</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0xaae720</code></td><td><code>0xaae720</code></td><td><code>mov [rsp+10h],rbx</code></td></tr><tr><td><code>U</code></td><td><code>0x6be950</code></td><td><code>0x6be950</code></td><td><code>sub rsp,28h</code></td></tr></tbody></table></details></section><section id="group48"><h2>打包隐私检查与交付边界</h2>
+<p><strong>已完成</strong>　按文件名和 SHA-256 逐条核对 Lab、Audit、Review 三个 ZIP 中的 7、13、26 个条目。词库专项新增的材料仅包括报告、离线复核脚本和静态结果表。来源为固定版本腾讯安装程序、实验副本、实验清单、项目文档和工具。三个实验副本均可从指定原版文件重新计算并逐字节比对。没有把本机账号配置、同步令牌或用户数据文件纳入清单。此结论来自文件来源和内容一致性检查，无需知道、搜索或输出真实令牌。</p>
+<p><strong>后续构建约束</strong>　构建入口使用固定文件名和已审核的 SHA-256 清单，校验输入和压缩后内容。新增文件、缺项、同名替换或额外条目应导致失败。不得自动把未知文件加入批准清单。不得扫描或复制用户目录、MMKV、WeTypeSharedData.pb、账户数据库、凭据管理器、设备配对数据、临时授权、热词、个人词库、语音历史、日志或转储。协议表含字段名和类型，例如 device_token，没有字段值。</p>
+<p><strong>发布前仍须实测</strong>　测试账号在新安装时应显示未绑定。在已绑定原版的系统上也要验证测试版没有继承登录。重新绑定后只对人工测试词进行双端验证。撤销授权、清理测试数据、卸载测试版，确认原版可正常使用。当前审计包不含 EXE 或 DLL，旧的实验副本未通过功能验收。</p></section><section id="group49"><h2>如何复核与验收</h2>
+<ol>
+<li><strong>静态复核</strong>　从 <a href="Audit-Files.csv">模块表</a> 比对哈希。使用 64 位 Python 3.13、iced-x86 1.22.0、protobuf 7.37.0 和 Markdown 3.11.4，在项目根目录依次运行 <code>python audit.py</code>、<code>python trace_cases.py</code>、<code>python verify_sync.py</code>、<code>python render_report.py</code>。脚本读取固定安装路径。只有上述版本对应的 RVA 才能按表复核。分析索引 dist/audit.db 留在本地，禁止随包分发。</li>
+<li><strong>证据表</strong>　<a href="Behavior-Trace.csv">指令索引</a> 中 location 为报告引用位置，FunctionRVA 为所属展开范围，internal branch 仅列跳到已选地址的直接分支，api 与 thunk 区分导入和跳板，literal name 只保留筛选后的名称。一个位置可能被多个项目复用。函数范围内共现不等于控制流必经。没有展开信息的叶函数、间接调用、动态加载、加密内容和未命中的描述符可能遗漏。</li>
+<li><strong>功能对照</strong>　每次只改变一个因素。冷启动后用同一组虚构样文测 32/64 位应用、切换、选词、撤销、光标移动、重启及词频学习。记录首候选时间、持续输入延迟、私有工作集和私有提交量。重复三轮，恢复基线后再判断内存收益。</li>
+<li><strong>隐私对照</strong>　只在授权的隔离测试环境生成无敏感内容的输入和剪贴板样例。比较未绑定、已绑定只同步个人词库、撤销绑定、断网重连四种状态。验证事件是否构造、入队、写盘、发出、成功返回。单凭域名、连接数、字段名称或无麦克风的环境无法证明零遥测或彻底移除语音。</li>
+<li><strong>仍未完成</strong>　没有动态证明本机真实发送内容、没有运行修改版、没有确认第二套输入法独立注册、没有测双端同步。未取得这些结果前，这份报告是行为分析和精简决策依据，不能作为“已无遥测”的合格证明。</li>
+</ol></section><section id="dictionary-sync"><h1>微信输入法 3.0.3.11 的个人词库如何到达另一台设备</h1>
+<p><strong>精简约束</strong>　个人词库跨设备同步属于必保的打字功能。设备 A 的新词要到达 B，A 必须向服务器发送变更。保留设备关联、登录、组开关与通知、增量往返、全量双向传输、确认进度、续拉以及原有清空同步语义。禁止通过禁网、清空授权或删除整个 update 进程来精简。</p>
+<p><strong>修订后的判决</strong>　保留 <code>UserDictSilentUpload</code> 的原有代码和配置行为，不主动开启，也不强制关闭。此前把它直接列为排除项，证据不足。设备组有自己的下载和合并路径，静态检查没有发现它必须先调用静默上传。仍缺少两台设备的对照和服务端行为证据，不能保证删除后毫无影响。</p>
+<table>
+<thead>
+<tr>
+<th>对照项</th>
+<th>设备组个人词库同步</th>
+<th>额外的静默上传</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>用途证据</td>
+<td>有上传、下载、处理其他成员数据、合并和进度管理</td>
+<td>有导出、上传、通知完成。未定位到对方取回此文件的客户端代码</td>
+</tr>
+<tr>
+<td>条件</td>
+<td>常规路径检查组 ID、个人词库掩码 <code>4</code> 和同步状态</td>
+<td>独立配置 <code>user_dict_upload_switch</code>，还检查网络、间隔和变化等条件</td>
+</tr>
+<tr>
+<td>申请对象存储授权</td>
+<td>命令 <code>60</code>，业务类型 <code>5</code>，有 <code>group_id</code> 参数</td>
+<td>命令 <code>60</code>，业务类型 <code>9</code>，有 <code>key_hash</code> 参数</td>
+</tr>
+<tr>
+<td>全量文件</td>
+<td><code>/self/user_dict_export.bin</code>，下载目录含 <code>/target/</code></td>
+<td><code>/self/user_dict_silent_upload.bin</code></td>
+</tr>
+<tr>
+<td>后续操作</td>
+<td>命令 <code>43</code> 发布、<code>44</code> 取回全量同步信息。另有 <code>41</code> 和 <code>42</code> 交换增量</td>
+<td>命令 <code>59</code> 通知上传完成</td>
+</tr>
+<tr>
+<td>精简决定</td>
+<td>必保。包括清空通知、失败重试与分批续拉</td>
+<td>暂留原行为。未通过双端对照前不删、不改开关</td>
+</tr>
+</tbody>
+</table>
+<p><strong>同一个数字在不同协议字段里有不同含义。</strong> 组推送事件 <code>9</code> 表示功能开关变更，授权请求里的业务 <code>9</code> 表示静默上传。组功能掩码 <code>4</code> 是个人词库，组查询过滤值 <code>4</code> 是常用语。不能只凭编号、域名或进程名拦截。</p>
+<h2>从绑定到引擎收到组信息</h2>
+<p><code>U</code> 表示 wetype_update.exe，<code>S</code> 表示 wetype_server.exe，<code>L</code> 或未加前缀的地址表示 libwxhld.dll。地址为十六进制 RVA。下表区分本地消息、设备组请求与引擎请求。</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>代码关系</th>
+<th>对精简的影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>绑定、确认、解绑</td>
+<td>U 的设置分派表在 <code>8B3166</code>、<code>8B3247</code>、<code>8B3292</code> 分别装入处理函数。按请求虚表和类型信息核对，<code>8BB2EA</code> 是 BindMatchCodeReq，<code>8BA0B2</code> 是 RealBindMatchCodeReq，<code>8BC50C</code> 是 UnbindReq。调用同一请求入口 <code>ABE020</code> 时，参数分别为 31、32、35</td>
+<td>绑定确认、撤销和回调均保留。安装包不携带账号、设备组或令牌，安装后重新授权</td>
+</tr>
+<tr>
+<td>修改设备组开关</td>
+<td><code>U:8B32DD</code> 注册 modifyDeviceSyncSettings 的处理函数 <code>8C8FC0</code>。它读取 type 与 is_on，取现有组 ID 和功能位，开时按位或，关时按位取反再与。<code>8C9322</code> 对应 SetGroupFuncSwitchReq，<code>8C9408</code> 传入 39，<code>8C9411</code> 调请求入口</td>
+<td>修改其他功能时必须保留个人词库掩码 4 和无关位。不能把整个功能字段写成零。本轮没有修改设备组设置</td>
+</tr>
+<tr>
+<td>本地同名开关</td>
+<td><code>U:8B3B11</code> 把 setUserDictSync 关联到 <code>8D1670</code>。<code>8D1A96</code> 写入本地命令 403。<code>S:DB5A9</code> 识别后将布尔值写到 <code>+0xD0</code> 和 <code>+0xC8</code>。组信息生成时 <code>S:E34D5</code> 把这个值放到结构 <code>+0x28</code>，<code>S:1AAAE3</code> 将它转到引擎参数 <code>+1</code>。<code>L:1FCD91</code> 的模板称该位置为 debug，功能位则在 <code>+0x10</code></td>
+<td>命令 403 的已定位分支没有提交上述组开关请求。不能凭界面名称推断它等于组开关，也不能假设这个调试字段对同步行为没有影响</td>
+</tr>
+<tr>
+<td>登录与网络</td>
+<td><code>S:1A6091</code> 调用网络初始化，<code>S:1AF285</code> 经导入跳板调用 wxime_network_login。状态变化分支可调用 <code>S:1AF5C4</code> 的 wxime_network_logout 并重新初始化。<code>L:1FF500</code> 和 <code>L:1FF780</code> 是对应导出</td>
+<td>保留登录、退出、重连及授权刷新所需代码。尚未证明所有刷新时机，不能以阻断认证来消除统计</td>
+</tr>
+<tr>
+<td>刷新设备组</td>
+<td>S 的推送分派从 <code>DCBFC</code> 开始，跳转表 <code>DD628</code> 将绑定成功 2、解绑 6、功能变化 9 指向 <code>DCC1D</code>，继而调用 <code>DFE70</code>。本地命令 401 在 <code>DB402</code> 也调用它。<code>DFFEF</code> 传 34，<code>DFFF8</code> 发起 GetGroupInfoReq。对照之下，本地命令 402 进入 <code>DF0E0</code> 读取状态</td>
+<td>保留上述事件与共享分派器。剪贴板消息事件 4 进入另一个分支 <code>DCC30</code>，可以继续单独调查</td>
+</tr>
+<tr>
+<td>通知输入引擎</td>
+<td>S 在 <code>DFF82</code> 引用回调虚表，槽 <code>56AE40</code> 指向 <code>E5710</code>。该回调调 <code>DA900</code>，组信息在 <code>DAB0C</code> 交给 <code>E3470</code>。它对照组 ID、功能位、版本等字段，有变化时向对象 <code>+0x48</code> 的订阅者分派。对应注册点 <code>108616</code>，回调槽 <code>56C998</code> 指向 <code>108840</code>。此函数走虚表 <code>+0x128</code>，引擎表的 <code>591E30</code> 对应 <code>1AAAD0</code>，最后在 <code>1AAB2F</code> 调 wxime_group_sync_info_changed</td>
+<td>不能删除整个跨设备管理器。这里有注册和虚表匹配证据，未记录真实通知的运行栈</td>
+</tr>
+</tbody>
+</table>
+<h3>三种需要分别保护的设备组操作</h3>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>入口和后续</th>
+<th>验收重点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>新增、学习、单条修改</td>
+<td>增量命令 41、42，带词库种类和动作字段</td>
+<td>另一台设备收到变更，失败后仍能追上</td>
+</tr>
+<tr>
+<td>首次绑定、需要补全</td>
+<td>全量信息命令 43、44 和命令 60 的业务 5</td>
+<td>收到对方文件、合并并保存进度</td>
+</tr>
+<tr>
+<td>用户主动重置个人词库</td>
+<td>命令 45 推送清空信息，命令 34 可查询清空状态</td>
+<td>只允许在专用测试组验证。不得以清空真实词库作为实验手段</td>
+</tr>
+</tbody>
+</table>
+<h2>设备 A 的变化怎样到达 B</h2>
+<ol>
+<li><strong>调度。</strong> 主程序 <code>S:1AAAD0</code> 调用引擎的 <code>wxime_group_sync_info_changed</code>。<code>1FCE1F</code> 与会话创建路径的 <code>1F7A68</code> 都调用 <code>1F44D0</code>。调度中 <code>1F4637</code> 调到 <code>282C10</code>，<code>282D64</code> 取回调地址 <code>283150</code>。该回调经 <code>281840</code>、<code>2817C0</code> 进入 <code>2824E0</code>。因此仅凭“打开输入框时发生”无法判断业务。</li>
+<li><strong>增量。</strong> <code>282824</code>、<code>282855</code> 分别调用拉取和推送。常规分支 <code>4C25DF</code>、<code>4C2C94</code> 检查掩码 4 和组 ID。A 在 <code>4C359C</code> 写命令 41，B 在 <code>4C2A50</code> 写命令 42。接收处理 <code>4BD7D0</code> 包含解析、按词库统计增量合并数量的代码，<code>4BF3F3</code> 调 <code>4B70B0</code> 处理云端消息进度和是否继续拉取。这里的 A、B 是同一客户端代码扮演的两个角色。</li>
+<li><strong>全量。</strong> <code>282889</code> 调 <code>4B4BB0</code>，<code>4B4BD1</code> 检查掩码 4，<code>4B4BDF</code> 检查组 ID 非零。<code>4AEC00</code> 处理首次加入、其他成员请求及全量推送间隔。<code>4ADE90</code> 对照成员信息、版本、时间和云端进度决定是否拉取。<code>4B4D90</code> 构造更新请求并在 <code>4B4FCD</code> 写命令 43。<code>4B3560</code> 构造查询请求并在 <code>4B378E</code> 写命令 44。这两条命令管理全量同步信息，文件另经对象存储传输。</li>
+<li><strong>文件传输。</strong> <code>6319F0</code> 的授权请求包含 <code>group_id</code> 和业务类型 5。拿到授权后，<code>632696</code> 检查排队任务的方向，<code>63269F</code> 调 <code>630310</code> 导出上传，另一分支 <code>6326A6</code> 调 <code>62FC10</code> 下载。后者在 <code>62FD90</code> 调用含 <code>/target/</code> 的路径函数。<code>632730</code> 处理任务 ID、完成状态、文件位置和密钥版本。</li>
+<li><strong>接收落地。</strong> 下载处理回调 <code>4B5518</code> 调 <code>4B1F10</code>，有下载出错、文件过期和文件无效分支。<code>4B233A</code> 调文件检查，<code>4B26BD</code> 调 <code>2D5530</code> 合并，<code>4B26C2</code> 保存布尔结果。<code>4B2767</code> 检查这个结果，成功分支在 <code>4B28CF</code> 调 <code>4A45C0</code> 更新进度。这里还能交叉核对 <code>HardMergeToAllDicts result</code> 和之前、对端、恢复三个进度位置的编译期日志模板。</li>
+</ol>
+<p><strong>限制</strong>　常规拉取前 <code>28281C</code> 传入零，但 <code>4C25DA</code> 存在另一参数可跳过上述功能位及组 ID 检查。不能据此承诺关闭设备组开关后完全没有网络请求。异步回调的职责由分支、调用参数和内置名称共同识别，没有把各段拼成一条实测调用栈。</p>
+<h2>增量确认、续拉与单条删除</h2>
+<p><strong>发送端如何确认成功。</strong> <code>4C31AF</code> 创建 UserDictDeltaItem，<code>4C31D7–4C31DB</code> 从记录复制动作到对象 <code>+0x2C</code>，<code>4C3250–4C3259</code> 将词库种类写入 <code>+0x38</code>。<code>4C32AF</code> 检查是否有条目。提交后 <code>4C35EC</code>、<code>4C35FE</code> 保存本次请求记录。响应处理 <code>4BF5C0</code> 依次检查在途标志、请求 ID、网络与业务错误。成功分支更新本地消息进度，并在 <code>4BF934</code> 交给记录器清理。请求不匹配和错误都有不同分支。此处清理的是变更记录，与后面的整库重置分开。</p>
+<p><strong>接收端怎样处理。</strong> <code>4BDC79</code> 和 <code>4BDC84</code> 从对应偏移读回动作和词库种类。<code>4BDD13</code> 按种类分组，<code>4BDECC</code> 选择个人词库 <code>0x80</code>，<code>4BE031</code> 调 <code>723A70</code> 进行增量合并。该路径创建的回调 <code>7216A0</code> 在 <code>7217F0</code> 检查动作 3，命中时调用 <code>726E10</code> 更新动态索引。动作枚举中还有 DropSyllable 1、DropItem 2、ModifyItem 3。另一个处理关联词库的分支在 <code>706AB2</code> 明确包含不接受 DropItem 的提示。<strong>不能由枚举断定每个词库都支持同一种删除，也未证明界面的每一种删除操作都会传播。</strong></p>
+<p><strong>为什么有一条拉取不再检查开关。</strong> <code>4BF3F8</code> 在处理拉取响应后检查继续标志，<code>4BF440</code> 引用 Need continue sync。<code>4BF54A</code> 取得回调 <code>4C3F40</code>，经 <code>4B7C80</code> 到 <code>4B7A20</code>，<code>4B7AC3</code> 设第三参数为 1，<code>4B7AD0</code> 再调拉取入口。常规首次拉取传 0。这个差别能解释前述续拉分支。若取消绑定与正在续拉同时发生，仍应实测在途请求和后续合并是否停止。</p>
+<h2>整库重置与清空信息同步</h2>
+<ol>
+<li><strong>本地发起。</strong> 导出 <code>wxime_reset_user_dict</code> 在 <code>201A83</code> 传 1，<code>201A85</code> 调 <code>27DDE0</code>，回调经 <code>280C40</code>、<code>27C130</code>、<code>27BE20</code> 进入 <code>27DCA0</code>。参数 needPush 为真时会走 <code>27DD51</code> 的状态更新。<code>27DD63</code> 调本地词库重建路径 <code>2C5880</code>，末尾转入 <code>27EE70</code> 评估是否要推送。已确认导出和处理分支，尚未确认界面中哪个操作会调用它。</li>
+<li><strong>推送与重试。</strong> <code>27EFA4</code> 检查个人词库位。满足组状态、进度等条件时，<code>27F1A6</code> 调 <code>27EBE0</code>，创建 CleanUpUserDictReq。<code>27ED44</code> 写 45，<code>27ED7C</code> 进入公共请求函数。设备组更新和清空状态查询也会再次评估待推送状态。</li>
+<li><strong>其他成员取回。</strong> 全量调度分支 <code>4B4D62</code> 调用 <code>27F410</code>，经 <code>280EB0</code>、<code>27C380</code>、<code>27BF80</code>，在 <code>27C021</code> 更新开关，<code>27C02A</code> 评估重推，<code>27C057</code> 调 <code>27E650</code> 查询清空信息。<code>27E7F6</code> 检查同步位，<code>27E971</code> 写过滤值 32，<code>27EA81</code> 写组查询命令 34。常用语在 <code>293A16</code> 用过滤值 4 调用同一命令。精简常用语时不得整体拦截命令 34。</li>
+<li><strong>处理响应。</strong> <code>27D180</code> 比较组 ID 和版本。组 ID 为零时进入清理同步状态的分支并跳过后面的重置调用。需要应用变更的分支在 <code>27D65F</code> 传 0，再调 <code>27DCA0</code>，跳过新建待推送状态的步骤。函数末尾仍会检查既有待推送状态。代码不能保证每次响应都导致重置。</li>
+</ol>
+<h2>如何确认下载结果交给了词库合并函数</h2>
+<table>
+<thead>
+<tr>
+<th>证据</th>
+<th>复核方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>同一队列的两个方向</td>
+<td><code>4B4311</code> 从拉取成员数据的路径调 <code>630CE0</code>，任务方向字节写 1。<code>4B45D7</code> 从推送本机数据的路径调 <code>633100</code>，该字节写 0。两边均调 <code>633000</code>，在 <code>633027</code> 读取任务偏移 <code>+0x70</code></td>
+</tr>
+<tr>
+<td>授权与分流</td>
+<td>入队函数 <code>62CE30</code> 取回调地址 <code>633870</code>，后续经 <code>62D770</code>、<code>62D340</code> 到 <code>62F340</code>。启动分支在 <code>62F51A</code> 取 <code>6319F0</code> 并间接调用。授权响应的成功分支在 <code>62F289</code> 取 <code>6322E0</code> 并调用，后者按同一方向字节分流</td>
+</tr>
+<tr>
+<td>注册位置</td>
+<td><code>4A5E6F</code> 在同步对象偏移 <code>+0x68</code> 构造传输对象。传输实现通过 <code>62DF65</code> 保存指向该传输对象的指针。<code>4A62AD</code> 选择同步对象 <code>+0xF8</code> 的回调列表，<code>4A62B4</code> 引用虚表 <code>F0C118</code>，<code>4A62DB</code> 调注册函数</td>
+</tr>
+<tr>
+<td>下载通知</td>
+<td>完成处理在 <code>63292B</code> 读方向，<code>6329C1</code> 确认值 1。经 <code>632A4F</code> 取传输对象，<code>632AAB</code> 选择其 <code>+0x90</code> 的列表。<code>0x68 + 0x90 = 0xF8</code>，恰好与注册位置一致</td>
+</tr>
+<tr>
+<td>回到词库</td>
+<td><code>62F800</code> 在 <code>62F9C1</code> 或 <code>62FA38</code> 调回调虚表的 <code>+0x10</code> 槽。<code>F0C118 + 0x10</code> 处指针指向 <code>4B5480</code>，其中 <code>4B5518</code> 调合并处理入口 <code>4B1F10</code></td>
+</tr>
+</tbody>
+</table>
+<p>这条对应关系说明，设备组自己具备从取文件到调用合并函数的客户端实现。是否真的收到服务器返回、文件是否有效以及合并是否成功，需要运行时验证。</p>
+<h2>静默上传何时可能执行</h2>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>代码证据和判读</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>创建</td>
+<td><code>2C1939</code> 调构造函数，<code>2C1949</code> 存入资源对象 <code>+0x370</code>。<code>2EEC78</code> 写入小端字 <code>0x0100</code>，即 <code>+0x19C</code> 的启用位初值 0、<code>+0x19D</code> 的仅 Wi-Fi 初值 1。<code>2EEC81</code> 写入初始大小限制 20 MiB</td>
+</tr>
+<tr>
+<td>尝试</td>
+<td><code>wxime_create_session</code> 路径内 <code>1F77C7</code> 调 <code>2365D0</code>。<code>236917–23691D</code> 跳过内部状态 5 与 6，其余满足条件时 <code>23693D</code> 调 <code>2F2550</code>。这个没有独立展开记录的短函数转入 <code>2F2070</code> 的 <code>TryUpload</code>。触发检查并不代表发送</td>
+</tr>
+<tr>
+<td>配置</td>
+<td><code>2F2187</code> 调 <code>2F1060</code>。<code>2F1187</code> 引用开关键名，<code>2F11C3</code> 调配置读取函数。<code>835945</code> 查回调，缺少回调时返回空串。<code>2F1219–2F1222</code> 对空串跳过开关写入，沿用已有值。非空值要长度为 1 且内容为 <code>1</code> 才置真，写入点 <code>2F1321</code>。<code>wxime_register_get_config</code> 有注册入口，不能假设回调永远缺失</td>
+</tr>
+<tr>
+<td>提前返回</td>
+<td><code>2F218C</code> 再读启用位。为 0 时经过含 <code>TryUpload return, switch off</code> 的分支并在 <code>2F2209</code> 返回。为 1 才继续检查 Wi-Fi、间隔和词库变化，导出后还检查文件大小。未在这段直接检查中找到设备组掩码 4，不能排除上游配置存在关联</td>
+</tr>
+<tr>
+<td>传输</td>
+<td><code>2F2522</code> 调 <code>2F0440</code>，其中 <code>2F05EA</code> 引入字段名 <code>key_hash</code>，<code>2F0877</code> 写业务 9，<code>2F090D</code> 写命令 60。异步处理 <code>2F27C0</code> 导出静默文件并准备上传任务。<code>2EFB90</code> 核对任务后在 <code>2EFCF5</code> 调 <code>2F0130</code>，<code>2F0347</code> 写命令 59，<code>2F41D0</code> 处理响应</td>
+</tr>
+</tbody>
+</table>
+<p>枚举还包括 <code>CmdIdGetUserDictSilentUploadKey = 58</code>。本轮没有把它和具体发包点连起来，不将它计为已证实的请求。无法通过客户端代码判定服务端保存期限、是否转发给其他设备或是否用于训练。</p>
+<p><strong>依赖核对范围。</strong> 对固定版本引擎代码段中的直接相对调用和跳转逐一复核。进入 <code>2F2550</code> 的直接调用位于会话路径 <code>23693D</code>，该跳板转到 <code>2F2070</code>。申请静默授权 <code>2F0440</code> 的直接调用位于 <code>2F2522</code>。完成通知 <code>2F0130</code> 有两个调用点 <code>2EE528</code> 和 <code>2EFCF5</code>。未找到从正常增量、全量或清空处理直接进入上述入口的调用。两条路径仍共用会话时机、导出器、授权请求类型及网络提交函数。这种检查不能覆盖所有动态回调、服务端约束和跨版本行为。</p>
+<h2>导出范围可以确认到哪一步</h2>
+<p>两条路径在 <code>6305E8</code> 和 <code>2F2A5F</code> 调用同一个 <code>7B3DC0</code>。第五个参数带有筛选标志。设备组在 <code>630588</code> 写 0，静默路径在 <code>2F2A0F</code> 写 1 并复制对象 <code>+0x200</code> 的类型集合。<code>7AFDD0</code>、<code>7B1320</code>、<code>7B15A0</code> 的分支显示，启用筛选时会查集合，未命中则跳过对应类型。组同步不使用这份静默名单，也不能据此推断每类词库必定有数据。</p>
+<p><code>2EECDF</code> 和 <code>2EECE7</code> 将两个常量写到连续的栈位置。<code>2EED7C</code> 读取一个 16 位值，<code>2EEDBB</code> 每次前进两个字节，合计四项。按照小端顺序解码并与引擎枚举逐项对应，得到下表。</p>
+<table>
+<thead>
+<tr>
+<th>十六进制</th>
+<th style="text-align: right;">十进制</th>
+<th>引擎枚举</th>
+<th>含义</th>
+<th>导出器取值点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0x80</td>
+<td style="text-align: right;">128</td>
+<td>UserDict</td>
+<td>个人词库</td>
+<td><code>7B413C</code></td>
+</tr>
+<tr>
+<td>0x98</td>
+<td style="text-align: right;">152</td>
+<td>UserStrokesDict</td>
+<td>笔画词库</td>
+<td><code>7B4387</code></td>
+</tr>
+<tr>
+<td>0x99</td>
+<td style="text-align: right;">153</td>
+<td>UserWubiDict</td>
+<td>五笔词库</td>
+<td><code>7B435E</code></td>
+</tr>
+<tr>
+<td>0x9C</td>
+<td style="text-align: right;">156</td>
+<td>UserSingleCnSelectDict</td>
+<td>中文单字选择词库</td>
+<td><code>7B43B0</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>初始名单和开关独立。</strong> 程序即便已构造这份名单，开关仍可为关。<code>2F197E</code> 读取 <code>user_dict_upload_dict_kinds</code>，解析出非空集合时可在 <code>2F1CF4–2F1D69</code> 替换名单。公共导出器还支持 <code>UserEnglishDict</code> 与 <code>UserFullEnglishDict</code>，它们不在上述初始四项内。这里没有打开词库文件，也没有验证文件内的具体词条、原文、词频或加密后的网络正文。</p>
+<h2>交付前的双设备验收</h2>
+<p><strong>目前全部待实测。</strong> 两台隔离设备使用独立测试账号、专用设备组、空白数据目录和虚构词条。先记录同版本原版基线，再用精简候选版对照。保持组设置一致，先测同版双端，再交换原版与候选版的发送和接收角色。只记录命令号、业务类型、状态、测试词是否出现及耗时。不保存令牌、请求正文、实际组 ID、个人词条或内存转储。</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>操作和通过条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>初装、关联、恢复</td>
+<td>已绑定原版与测试版共存时，测试版首次必须未绑定。自行授权后首次同步已有测试词，检查全量或实际采用的补齐机制</td>
+</tr>
+<tr>
+<td>双向变更</td>
+<td>A、B 各新增不同的虚构词，待对方收到后分别重启。检查本地学习、排序和对端可见性，与原版比较</td>
+</tr>
+<tr>
+<td>删除与清空</td>
+<td>先比较单条删除、撤销以及重连后旧词是否回流。整库重置仅限可丢弃的专用测试组，比较通知与重试，不接触真实设备组</td>
+</tr>
+<tr>
+<td>离线、失败与续拉</td>
+<td>离线期间双端分别修改，恢复后检查是否遗漏、重复、卡住或错误推进进度。触发多批拉取时覆盖后续批次</td>
+</tr>
+<tr>
+<td>功能隔离</td>
+<td>关闭语音、剪贴板、常用语等非必保项后复查个人词库位保持不变，双向变更仍可同步</td>
+</tr>
+<tr>
+<td>撤销与重绑</td>
+<td>在正常同步时及续拉期间分别解绑。确认不再接受旧组的新变更。重新关联后授权与组状态正常</td>
+</tr>
+<tr>
+<td>业务 9 单项对照</td>
+<td>先确认基线是否实际触发业务 9。若基线始终未触发，正常同步成功只能说明该场景无需它。不能据此签发对所有配置都可删除的结论，不为测试主动开启额外上传</td>
+</tr>
+</tbody>
+</table>
+<p>任何必保场景未通过或无法复现基线，相关路径都保留。安装包排除个人身份与同步状态，运行时由用户重新关联后取得必要授权。</p>
+<h2>复核依据</h2>
+<p>三个模块的版本与 SHA-256 见<a href="Audit-Files.csv">模块表</a>。引擎 SHA-256 为 <code>4a916dcbb0c89f2962f6692d92e9a78916802d8fe9888de21286140e6ffd28df</code>。业务号、命令号与掩码均按十进制书写，地址和带 0x 的常量按十六进制书写。</p>
+<ul>
+<li><code>1214850</code>、<code>1214B30</code>、<code>1214B90</code>、<code>1219440</code> 附近为每项 24 字节的名称与编号表。以编译期名字指针、名字长度和整数值复核映射。</li>
+<li>两条授权路径都引用虚表 <code>100BFF8</code>，可回查类型名 <code>mmkb.ApplyCosTokenReqV2</code> 和序列化函数 <code>892750</code>。<code>892786–892791</code> 把对象偏移 <code>+0x28</code> 作为第 1 字段编码。两处对象基址分别为 <code>rbp-0x10</code>、<code>rbp-0x80</code>，所以 <code>631FA1</code> 写入的 5 和 <code>2F0877</code> 写入的 9 属于同一字段。</li>
+<li>在项目目录按主报告所列依赖运行 <code>python verify_sync.py</code>。脚本从 U、S、L 三个原版文件读取编译数据，校验哈希、指令边界、枚举、虚表、分支、常量与指定的直接调用点。版本不符时停止。见 <a href="Dictionary-Checks.csv">533 项静态核对结果</a> 和 <a href="verify_sync.py">复核脚本</a>。表内 Module 标识模块。检查通过不能证明网络实际送达。</li>
+<li>已逐字节比对 record、sentry、both 三个 update 实验副本。原版唯一的可执行节 <code>.text</code> 共 16,927,744 字节，改动局限于相应插件注册位置，其余代码一致。导入表等文件元数据另有变化。现有补丁没有改写常驻进程或词库引擎。此项检查不能证明移除插件后进程仍可正常启动。</li>
+</ul></section></main>
+<script>
+const input=document.querySelector('input'), links=[...document.querySelectorAll('nav a')];
+input.addEventListener('input',()=>{
+ let n=0, query=input.value.toLowerCase().trim();
+ for(const a of links){
+   const el=document.querySelector(a.hash);
+   a.hidden=!!query&&!el.textContent.toLowerCase().includes(query);
+   if(!a.hidden&&a.classList.contains('case'))n++;
+ }
+ document.querySelector('small').textContent=query?'匹配 '+n+' 项 · 只筛选目录':'40 项分析 · 目录检索';
+});
+function update(){for(const a of links)a.classList.toggle('active',a.hash===location.hash)}
+window.addEventListener('hashchange',update);update();
+</script></html>

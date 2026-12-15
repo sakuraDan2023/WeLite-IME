@@ -1,0 +1,11 @@
+# Preserve byte-for-byte copies of the files verified by the package manifests.
+/audit/** -text
+/docs/SLIM.md -text
+/scripts/Get-WeTypeImports.ps1 -text
+/scripts/Get-WeTypeMaps.ps1 -text
+/scripts/Measure-WeType.ps1 -text
+/scripts/Test-WeTypeUpdate.ps1 -text
+/scripts/New-OfflineSandbox.ps1 -text
+/scripts/New-PreviewSandbox.ps1 -text
+/scripts/Install-Preview.ps1 -text
+/release/latest/SHA256SUMS.txt text eol=lf

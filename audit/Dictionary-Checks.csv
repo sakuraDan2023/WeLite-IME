@@ -1,0 +1,534 @@
+﻿Module,Kind,RVA,VerifiedValue
+U,instruction,0x8B3166,"lea rax,[8BB1A0h]"
+U,instruction,0x8B3192,"lea rdx,[1165BB0h]"
+U,instruction,0x8B3247,"lea rax,[8BC0D0h]"
+U,instruction,0x8B3273,"lea rdx,[1165C00h]"
+U,instruction,0x8B3292,"lea rax,[8BC3B0h]"
+U,instruction,0x8B32BE,"lea rdx,[1165C18h]"
+U,instruction,0x8B32DD,"lea rax,[8C8FC0h]"
+U,instruction,0x8B3309,"lea rdx,[1165C30h]"
+U,instruction,0x8B3A7B,"lea rax,[8BD5B0h]"
+U,instruction,0x8B3AA7,"lea rdx,[1165E78h]"
+U,instruction,0x8B3B11,"lea rax,[8D1670h]"
+U,instruction,0x8B3B3D,"lea rdx,[1165E98h]"
+U,instruction,0x8B3B55,"movaps [rbp+0AA0h],xmm0"
+U,instruction,0x8BB2EA,"lea rax,[117BAB8h]"
+U,instruction,0x8BB5BD,"mov edx,12CEh"
+U,instruction,0x8BB5C2,"mov r8d,1Fh"
+U,instruction,0x8BB5CB,call ABE020h
+U,instruction,0x8BC21B,call 8BA060h
+U,instruction,0x8BA0B2,"lea rax,[117C038h]"
+U,instruction,0x8BA18E,"mov r8d,20h"
+U,instruction,0x8BA194,call ABE020h
+U,instruction,0x8BC50C,"lea rax,[117BDD0h]"
+U,instruction,0x8BC5E4,"mov r8d,23h"
+U,instruction,0x8BC5EA,call ABE020h
+U,instruction,0x8C9322,"lea rax,[117BE80h]"
+U,instruction,0x8C9352,"mov rax,[rsi+1C8h]"
+U,instruction,0x8C9363,"movsxd rax,dword ptr [rdi]"
+U,instruction,0x8C9366,"mov rdx,[rsi+1D0h]"
+U,instruction,0x8C936D,"test bl,bl"
+U,instruction,0x8C9371,"or rax,rdx"
+U,instruction,0x8C9376,not eax
+U,instruction,0x8C937A,"and rax,rdx"
+U,instruction,0x8C937D,"mov [rbp-18h],rax"
+U,instruction,0x8C93A6,call DE7F40h
+U,instruction,0x8C9403,"mov edx,12CEh"
+U,instruction,0x8C9408,"mov r8d,27h"
+U,instruction,0x8C9411,call ABE020h
+U,instruction,0x8CF27D,"shr al,2"
+U,instruction,0x8CF280,"and al,1"
+U,instruction,0x8D1A96,"mov dword ptr [rax+0B8h],193h"
+U,instruction,0x8D1AA6,"mov [rax+0BCh],edi"
+U,instruction,0x8D1AD3,call AE6EF0h
+U,instruction,0x8BD5F2,"mov dword ptr [rax+0B8h],192h"
+U,instruction,0x8BD679,call AE6EF0h
+U,CommandType,0x1034B20,NULL_UPDATE_GROUP = 401
+U,CommandType,0x1034B20,NULL_FETCH_GROUP_INFO_CONFIG = 402
+U,CommandType,0x1034B20,NULL_SET_USER_DICT_SYNC = 403
+U,PushMsgEvent,0x117A060,SyncBindSuccess = 2
+U,PushMsgEvent,0x117A060,SyncUnBind = 6
+U,PushMsgEvent,0x117A060,SyncGroupFuncSwitch = 9
+U,PushMsgEvent,0x117A060,SyncClipboardMsg = 4
+U,FuncSwitch,0x117A060,FuncSwitchUserDict = 4
+U,FuncSwitch,0x117A060,FuncSwitchClipboard = 1
+U,FuncSwitch,0x117A060,FuncSwitchUserHotWords = 2
+U,FuncSwitch,0x117A060,FuncSwitchVoiceRecap = 8
+U,compiled string,0x8B3192,deviceSyncBind
+U,compiled string,0x8B3273,deviceSyncConfirmBind
+U,compiled string,0x8B32BE,deviceSyncUnbind
+U,compiled string,0x8B3309,modifyDeviceSyncSettings
+U,compiled string,0x8B3AA7,fetchGroupInfo
+U,compiled string,0x8B3B3D,setUserDictSync
+U,compiled string,0x8C9009,type
+U,compiled string,0x8C911B,is_on
+U,compiled string,0x8D17DF,is_on
+U,compiled string,0x8CF28B,user_dict
+U,request RTTI,0x117BAB8,.?AVBindMatchCodeReq@multiplatform@wetype@@
+U,request RTTI,0x117C038,.?AVRealBindMatchCodeReq@multiplatform@wetype@@
+U,request RTTI,0x117BDD0,.?AVUnbindReq@multiplatform@wetype@@
+U,request RTTI,0x117BE80,.?AVSetGroupFuncSwitchReq@multiplatform@wetype@@
+S,instruction,0x1A6091,call 1AEFB0h
+S,instruction,0x1AA0EF,call 1AF470h
+S,instruction,0x1AA119,call 1AEFB0h
+S,instruction,0x1AF285,call 36BD0Ah
+S,instruction,0x1AF5C4,call 36BD10h
+S,instruction,0xDB3F2,"cmp eax,191h"
+S,instruction,0xDB402,call DFE70h
+S,instruction,0xDB40C,"cmp eax,192h"
+S,instruction,0xDB455,call DF0E0h
+S,instruction,0xDB5A9,"cmp eax,193h"
+S,instruction,0xDB5D9,"cmp dword ptr [rsi+160h],1"
+S,instruction,0xDB5E0,sete cl
+S,instruction,0xDB5EA,"mov [rax+0D0h],cl"
+S,instruction,0xDB5F7,"mov [rax+0C8h],cl"
+S,instruction,0xDCAEF,"mov ebx,edx"
+S,instruction,0xDCBFC,"lea eax,[rbx-2]"
+S,instruction,0xDCBFF,"cmp eax,7"
+S,instruction,0xDCC11,"mov edx,[rcx+rax*4+0DD628h]"
+S,instruction,0xDCC1B,jmp rdx
+S,instruction,0xDCC1D,"xor edx,edx"
+S,instruction,0xDCC26,call DFE70h
+S,instruction,0xDFEAA,"lea rax,[5814B8h]"
+S,instruction,0xDFF82,"lea r8,[56AE30h]"
+S,instruction,0xDFFEA,"mov edx,12CEh"
+S,instruction,0xDFFEF,"mov r8d,22h"
+S,instruction,0xDFFF8,call 160920h
+S,instruction,0xE572B,call DA900h
+S,instruction,0xDA947,"lea rax,[581BF0h]"
+S,instruction,0xDAB0C,call E3470h
+S,instruction,0xE34A9,"mov rax,[rdx+48h]"
+S,instruction,0xE34AD,"mov [rbp-28h],rax"
+S,instruction,0xE34CB,"mov rax,[rdx+40h]"
+S,instruction,0xE34CF,"mov [rbp-30h],rax"
+S,instruction,0xE34D5,"movzx eax,byte ptr [rdi+0D0h]"
+S,instruction,0xE34DC,"mov [rbp-10h],al"
+S,instruction,0xE3562,"cmp [rdi+0A8h],rax"
+S,instruction,0xE356F,"cmp [rdi+0B0h],rax"
+S,instruction,0xE357C,"cmp [rdi+0B8h],rax"
+S,instruction,0xE3589,"cmp [rdi+0C0h],rax"
+S,instruction,0xE3596,"cmp [rdi+0C8h],al"
+S,instruction,0xE359E,"mov rcx,[rdi+30h]"
+S,instruction,0xE35A2,"add rcx,48h"
+S,instruction,0xE35AA,call DD650h
+S,instruction,0xDD6DD,call qword ptr [rax+10h]
+S,instruction,0x108616,"lea rcx,[rax+48h]"
+S,instruction,0x10861A,"lea rax,[56C988h]"
+S,instruction,0x108642,call F0B20h
+S,instruction,0x10887F,jmp qword ptr [rax+128h]
+S,instruction,0x1A69FF,"lea rax,[591D08h]"
+S,instruction,0x1A6A06,"mov [rbx],rax"
+S,instruction,0x1AAAE3,"movzx eax,byte ptr [rdx+28h]"
+S,instruction,0x1AAAE7,"mov [rsp+21h],al"
+S,instruction,0x1AAAEB,"mov rax,[rdx+8]"
+S,instruction,0x1AAAF4,"mov rax,[rdx+10h]"
+S,instruction,0x1AAB2F,call 36BD3Ah
+S,CommandType,0x571800,NULL_UPDATE_GROUP = 401
+S,CommandType,0x571800,NULL_FETCH_GROUP_INFO_CONFIG = 402
+S,CommandType,0x571800,NULL_SET_USER_DICT_SYNC = 403
+S,PushMsgEvent,0x57FF30,SyncBindSuccess = 2
+S,PushMsgEvent,0x57FF30,SyncUnBind = 6
+S,PushMsgEvent,0x57FF30,SyncGroupFuncSwitch = 9
+S,PushMsgEvent,0x57FF30,SyncClipboardMsg = 4
+S,FuncSwitch,0x57FF30,FuncSwitchUserDict = 4
+S,FuncSwitch,0x57FF30,FuncSwitchClipboard = 1
+S,FuncSwitch,0x57FF30,FuncSwitchUserHotWords = 2
+S,FuncSwitch,0x57FF30,FuncSwitchVoiceRecap = 8
+S,dispatch event 2,0xDD628,0xdcc1d
+S,dispatch event 6,0xDD638,0xdcc1d
+S,dispatch event 9,0xDD644,0xdcc1d
+S,dispatch event 4,0xDD630,0xdcc30
+S,callback slot,0x56AE40,0xe5710
+S,callback slot,0x56C998,0x108840
+S,callback slot,0x591E30,0x1aaad0
+S,engine import,0x36BD0A,libwxhld.dll!wxime_network_login
+S,engine import,0x36BD10,libwxhld.dll!wxime_network_logout
+S,engine import,0x36BD3A,libwxhld.dll!wxime_group_sync_info_changed
+S,request RTTI,0x5814B8,.?AVGetGroupInfoReq@multiplatform@wetype@@
+S,request RTTI,0x581BF0,.?AVGetGroupInfoRsp@multiplatform@wetype@@
+L,instruction,0x1FCDA2,"movzx edx,byte ptr [rbx+1]"
+L,instruction,0x1FCDC1,"mov rdx,[rbx+10h]"
+L,instruction,0x1F458B,call 27F5E0h
+L,instruction,0x1F45E1,call 294B80h
+L,instruction,0x1F45F6,"mov rcx,[r14+360h]"
+L,instruction,0x27F701,"lea rcx,[280F90h]"
+L,instruction,0x28100D,call 27C430h
+L,instruction,0x27C486,call 27C070h
+L,instruction,0x27C117,call 27F870h
+L,instruction,0x4C31AF,call 8963C0h
+L,instruction,0x4C31D7,"movzx eax,byte ptr [r15]"
+L,instruction,0x4C31DB,"mov [rdi+2Ch],eax"
+L,instruction,0x4C3250,"movzx eax,word ptr [r15+50h]"
+L,instruction,0x4C3259,"mov [rdi+38h],eax"
+L,instruction,0x4C32AF,"cmp dword ptr [rbp-40h],0"
+L,instruction,0x4C32B3,jne short 4C3318h
+L,instruction,0x4C35EC,"movups [r14+178h],xmm0"
+L,instruction,0x4C35FE,"mov byte ptr [r14+188h],1"
+L,instruction,0x4BF6B5,"cmp byte ptr [rdi+188h],0"
+L,instruction,0x4BF6C8,"cmp [r15+28h],eax"
+L,instruction,0x4BF6CC,jne near ptr 4BFA43h
+L,instruction,0x4BF6DB,"cmp dword ptr [r15+2Ch],0"
+L,instruction,0x4BF6E0,jne near ptr 4BF98Ah
+L,instruction,0x4BF6E6,"cmp dword ptr [r15+20h],0"
+L,instruction,0x4BF6EB,jne near ptr 4BF98Ah
+L,instruction,0x4BF929,"mov rcx,[rdx+58h]"
+L,instruction,0x4BF92D,"mov rdx,[rdx+180h]"
+L,instruction,0x4BF934,call 73E5F0h
+L,instruction,0x4BDC79,"movzx eax,byte ptr [r14+2Ch]"
+L,instruction,0x4BDC7E,"mov [rbp+0D0h],al"
+L,instruction,0x4BDC84,"movzx eax,word ptr [r14+38h]"
+L,instruction,0x4BDCF7,"movzx eax,word ptr [r14+38h]"
+L,instruction,0x4BDD13,call 4B7550h
+L,instruction,0x4BDD31,"mov [r14],al"
+L,instruction,0x4BDECC,"mov r12d,80h"
+L,instruction,0x4BE031,call 723A70h
+L,instruction,0x723BC8,call 721BD0h
+L,instruction,0x721C16,call 7213C0h
+L,instruction,0x7213DB,"lea rax,[7216A0h]"
+L,instruction,0x7217F0,"cmp byte ptr [rbx],3"
+L,instruction,0x72182A,call 726E10h
+L,instruction,0x706916,"movzx ecx,byte ptr [rsi]"
+L,instruction,0x70692D,je near ptr 706A7Eh
+L,instruction,0x4BF3F8,"cmp byte ptr [rdi+44h],0"
+L,instruction,0x4BF3FC,je near ptr 4BF596h
+L,instruction,0x4BF54A,"lea rcx,[4C3F40h]"
+L,instruction,0x4BF586,call 25DC10h
+L,instruction,0x4C3FA6,call 4B7C80h
+L,instruction,0x4B7CC4,call 4B7A20h
+L,instruction,0x4B7AC3,"mov r8b,1"
+L,instruction,0x4B7AD0,call 4C24E0h
+L,instruction,0x201A83,"mov dl,1"
+L,instruction,0x201A85,call 27DDE0h
+L,instruction,0x27DEC7,"lea rcx,[280C40h]"
+L,instruction,0x280CA6,call 27C130h
+L,instruction,0x27C174,call 27BE20h
+L,instruction,0x27BE83,call 27DCA0h
+L,instruction,0x27DCB0,"movzx edi,dl"
+L,instruction,0x27DD2E,"test dil,dil"
+L,instruction,0x27DD31,je short 27DD56h
+L,instruction,0x27DD51,call 27F7B0h
+L,instruction,0x27DD63,call 2C5880h
+L,instruction,0x27DDD7,jmp near ptr 27EE70h
+L,instruction,0x27EFA4,"test byte ptr [rsi+0B8h],4"
+L,instruction,0x27F1A6,call 27EBE0h
+L,instruction,0x27ED44,"mov dword ptr [rsp+38h],2Dh"
+L,instruction,0x27ED7C,call 822D90h
+L,instruction,0x4B4D31,call 4B4980h
+L,instruction,0x4B4D38,jne short 4B4D67h
+L,instruction,0x4B4D62,call 27F410h
+L,instruction,0x27F531,"lea rcx,[280EB0h]"
+L,instruction,0x280F2D,call 27C380h
+L,instruction,0x27C3D6,call 27BF80h
+L,instruction,0x27C021,call 27F870h
+L,instruction,0x27C02A,call 27EE70h
+L,instruction,0x27C057,call 27E650h
+L,instruction,0x27E7F6,"test byte ptr [r14+0B8h],4"
+L,instruction,0x27E971,"mov qword ptr [rbp-80h],20h"
+L,instruction,0x27EA81,"mov dword ptr [rsp+58h],22h"
+L,instruction,0x27EABC,call 822D90h
+L,instruction,0x27D2B7,"cmp qword ptr [rax+48h],0"
+L,instruction,0x27D2BC,jne near ptr 27D350h
+L,instruction,0x27D346,call 27F7B0h
+L,instruction,0x27D34B,jmp near ptr 27D752h
+L,instruction,0x27D656,"cmp byte ptr [rbp+410h],0"
+L,instruction,0x27D65D,jne short 27D66Ah
+L,instruction,0x27D65F,"xor edx,edx"
+L,instruction,0x27D665,call 27DCA0h
+L,instruction,0x2938D8,"test byte ptr [r14+10h],2"
+L,instruction,0x293A16,"mov qword ptr [rbp+0C0h],4"
+L,instruction,0x293BD3,"mov dword ptr [rsp+58h],22h"
+L,instruction,0x293C10,call 822D90h
+L,instruction,0x2EE528,call 2F0130h
+L,instruction,0x1FCE1F,call 1F44D0h
+L,instruction,0x1F7A68,call 1F44D0h
+L,instruction,0x1F4637,call 282C10h
+L,instruction,0x282D64,"lea rcx,[283150h]"
+L,instruction,0x2831CD,call 281840h
+L,instruction,0x281896,call 2817C0h
+L,instruction,0x28181E,call 2824E0h
+L,instruction,0x28281C,"xor r8d,r8d"
+L,instruction,0x282824,call 4C24E0h
+L,instruction,0x282855,call 4C2C60h
+L,instruction,0x282889,call 4B4BB0h
+L,instruction,0x4B4BD1,"test byte ptr [rdx+10h],4"
+L,instruction,0x4B4BD5,je near ptr 4B4D67h
+L,instruction,0x4B4BDB,"mov r14,[rdx+8]"
+L,instruction,0x4B4BDF,"test r14,r14"
+L,instruction,0x4B4BE2,je near ptr 4B4D67h
+L,instruction,0x4C25DA,"test r8b,r8b"
+L,instruction,0x4C25DD,jne short 4C25F3h
+L,instruction,0x4C25DF,"test byte ptr [rdx+10h],4"
+L,instruction,0x4C25E3,je near ptr 4C2C0Eh
+L,instruction,0x4C25E9,"cmp [rdx+8],r14"
+L,instruction,0x4C25ED,je near ptr 4C2C0Eh
+L,instruction,0x4C2C94,"test byte ptr [rdx+10h],4"
+L,instruction,0x4C2C98,je near ptr 4C2F87h
+L,instruction,0x4C2C9E,"cmp [rdx+8],r12"
+L,instruction,0x4C2CA2,je near ptr 4C2F87h
+L,instruction,0x4C359C,"mov dword ptr [rsp+68h],29h"
+L,instruction,0x4C35D6,call 822D90h
+L,instruction,0x4C2A50,"mov dword ptr [rsp+58h],2Ah"
+L,instruction,0x4C2A87,call 822D90h
+L,instruction,0x4BF3F3,call 4B70B0h
+L,instruction,0x4B4FCD,"mov dword ptr [rsp+38h],2Bh"
+L,instruction,0x4B5004,call 822D90h
+L,instruction,0x4B378E,"mov dword ptr [rsp+58h],2Ch"
+L,instruction,0x4B37C6,call 822D90h
+L,instruction,0x4B42C3,"lea rcx,[r14+68h]"
+L,instruction,0x4B4311,call 630CE0h
+L,instruction,0x630DA1,"mov byte ptr [rbp],1"
+L,instruction,0x630DA5,"lea rdx,[rbp-70h]"
+L,instruction,0x630DAC,call 633000h
+L,instruction,0x4B45D3,"lea rcx,[rsi+68h]"
+L,instruction,0x4B45D7,call 633100h
+L,instruction,0x63310A,"xor eax,eax"
+L,instruction,0x633148,"mov [rsp+0B8h],al"
+L,instruction,0x63314F,"lea rdx,[rsp+48h]"
+L,instruction,0x633158,call 633000h
+L,instruction,0x633027,"movsx rax,byte ptr [rdx+70h]"
+L,instruction,0x6330B7,call 62CE30h
+L,instruction,0x62CEFE,"lea rax,[633870h]"
+L,instruction,0x63391F,call 62D770h
+L,instruction,0x62D7A5,call 62D340h
+L,instruction,0x62D3C4,call 62F340h
+L,instruction,0x62F51A,"lea r8,[6319F0h]"
+L,instruction,0x62F528,call r8
+L,instruction,0x62F289,"lea rax,[6322E0h]"
+L,instruction,0x62F297,call rax
+L,instruction,0x4A5E6F,"lea rcx,[rdi+68h]"
+L,instruction,0x4A5E73,call 62E430h
+L,instruction,0x62E465,"mov r14,rcx"
+L,instruction,0x62E523,"mov rdx,r14"
+L,instruction,0x62E526,call 62DEE0h
+L,instruction,0x62DF65,"mov [rcx+68h],rdx"
+L,instruction,0x4A62AD,"lea rcx,[rdi+0F8h]"
+L,instruction,0x4A62B4,"lea rax,[0F0C118h]"
+L,instruction,0x4A62BB,"mov [rbp+30h],rax"
+L,instruction,0x4A62D2,"lea r8,[rbp+30h]"
+L,instruction,0x4A62DB,call 4B5960h
+L,instruction,0x63292B,"movzx eax,byte ptr [rsi+70h]"
+L,instruction,0x632931,jne near ptr 6329C1h
+L,instruction,0x6329C1,"cmp al,1"
+L,instruction,0x6329C3,jne near ptr 632CE9h
+L,instruction,0x632A4F,"mov rbx,[rdi+68h]"
+L,instruction,0x632AAB,"lea rcx,[rbx+90h]"
+L,instruction,0x632AB2,call 62F800h
+L,instruction,0x62F9C1,call qword ptr [rax+10h]
+L,instruction,0x62FA38,call qword ptr [rax+10h]
+L,instruction,0x892786,"mov edx,[rsi+28h]"
+L,instruction,0x89278C,"mov ecx,1"
+L,instruction,0x892791,call 89CD60h
+L,instruction,0x631F39,"mov [rbp-10h],rax"
+L,instruction,0x631FA1,"mov dword ptr [rbp+18h],5"
+L,instruction,0x632049,"mov dword ptr [rsp+78h],3Ch"
+L,instruction,0x632080,call 822D90h
+L,instruction,0x632696,"cmp byte ptr [rcx+70h],0"
+L,instruction,0x63269D,jne short 6326A6h
+L,instruction,0x63269F,call 630310h
+L,instruction,0x6326A6,call 62FC10h
+L,instruction,0x6305E8,call 7B3DC0h
+L,instruction,0x62FD90,call 631150h
+L,instruction,0x4B5518,call 4B1F10h
+L,instruction,0x4B233A,call 4B3D10h
+L,instruction,0x4B26BD,call 2D5530h
+L,instruction,0x4B26C2,"movzx ebx,al"
+L,instruction,0x4B2767,"test bl,bl"
+L,instruction,0x4B2769,jne near ptr 4B282Ch
+L,instruction,0x4B28CF,call 4A45C0h
+L,instruction,0x2C1939,call 2EF240h
+L,instruction,0x2C1949,"mov [rcx+370h],rax"
+L,instruction,0x2EF328,call 2EE9E0h
+L,instruction,0x2EEC78,"mov word ptr [rdi+19Ch],100h"
+L,instruction,0x2EEC81,"mov dword ptr [rdi+1A0h],1400000h"
+L,instruction,0x1F77C7,call 2365D0h
+L,instruction,0x236911,"mov ecx,[rax+230h]"
+L,instruction,0x236917,"sub ecx,5"
+L,instruction,0x23691A,"cmp ecx,1"
+L,instruction,0x23691D,jbe short 236942h
+L,instruction,0x236923,"mov rcx,[rax+370h]"
+L,instruction,0x236936,"movzx edx,byte ptr [rax+0B0h]"
+L,instruction,0x23693D,call 2F2550h
+L,instruction,0x2F2550,"mov rcx,[rcx+8]"
+L,instruction,0x2F2554,jmp near ptr 2F2070h
+L,instruction,0x2006F8,"mov [rdi+18h],rsi"
+L,instruction,0x2F2187,call 2F1060h
+L,instruction,0x2F11C3,call 835920h
+L,instruction,0x835942,"xor r12d,r12d"
+L,instruction,0x835945,"cmp [rcx+18h],r12"
+L,instruction,0x835949,je near ptr 835B31h
+L,instruction,0x835B37,"mov [rdi+10h],r12"
+L,instruction,0x835B43,"mov byte ptr [rdi],0"
+L,instruction,0x2F1219,"cmp qword ptr [rsp+120h],0"
+L,instruction,0x2F1222,je near ptr 2F138Bh
+L,instruction,0x2F12FD,"cmp r8,1"
+L,instruction,0x2F1303,"xor al,al"
+L,instruction,0x2F1317,call C79320h
+L,instruction,0x2F131C,"test eax,eax"
+L,instruction,0x2F131E,sete al
+L,instruction,0x2F1321,"xchg al,[r13+19Ch]"
+L,instruction,0x2F218C,"movzx eax,byte ptr [rsi+19Ch]"
+L,instruction,0x2F2194,"test al,al"
+L,instruction,0x2F2196,jne short 2F220Ah
+L,instruction,0x2F2209,ret
+L,instruction,0x2F220A,"movzx eax,byte ptr [rsi+19Dh]"
+L,instruction,0x2F2522,call 2F0440h
+L,instruction,0x2F0536,"mov [rbp-80h],rax"
+L,instruction,0x2F0877,"mov dword ptr [rbp-58h],9"
+L,instruction,0x2F090D,"mov dword ptr [rsp+38h],3Ch"
+L,instruction,0x2F0944,call 822D90h
+L,instruction,0x2EE43E,call 2F27C0h
+L,instruction,0x2F2A5F,call 7B3DC0h
+L,instruction,0x2EFCF5,call 2F0130h
+L,instruction,0x2F0347,"mov dword ptr [rsp+38h],3Bh"
+L,instruction,0x2F037C,call 822D90h
+L,instruction,0x2EECD1,"lea r14,[rdi+200h]"
+L,instruction,0x2EECDF,"mov dword ptr [rsp+20h],980080h"
+L,instruction,0x2EECE7,"mov dword ptr [rsp+24h],9C0099h"
+L,instruction,0x2EED1D,"lea rsi,[rsp+20h]"
+L,instruction,0x2EED7C,"movzx ecx,word ptr [rsi]"
+L,instruction,0x2EED7F,"mov [rax+1Ah],cx"
+L,instruction,0x2EEDBB,"add rsi,2"
+L,instruction,0x2EEDBF,"lea rax,[rsp+28h]"
+L,instruction,0x2EEDC4,"cmp rsi,rax"
+L,instruction,0x2EEDD0,jmp near ptr 2EED30h
+L,instruction,0x2F1ABB,je near ptr 2F1E0Dh
+L,instruction,0x2F1AEF,"mov byte ptr [rsp+80h],2Ch"
+L,instruction,0x2F1CBB,"cmp qword ptr [rsp+28h],0"
+L,instruction,0x2F1CC1,je near ptr 2F1D7Fh
+L,instruction,0x2F1CF4,"lea rsi,[rdi+200h]"
+L,instruction,0x2F1D5C,"mov [rsi],rax"
+L,instruction,0x2F1D69,"mov [rsi+8],rax"
+L,instruction,0x2F2971,"mov rdx,[rsi+200h]"
+L,instruction,0x2F2984,call 2EE190h
+L,instruction,0x2F2992,"mov rax,[rsi+208h]"
+L,instruction,0x2F2A0F,"mov byte ptr [rsp+70h],1"
+L,instruction,0x2F2A43,"lea rax,[rsp+60h]"
+L,instruction,0x2F2A48,"mov [rsp+20h],rax"
+L,instruction,0x630588,"mov byte ptr [rsp+0C0h],0"
+L,instruction,0x6305C1,"lea rax,[rsp+0B0h]"
+L,instruction,0x6305C9,"mov [rsp+20h],rax"
+L,instruction,0x7B4111,"mov r13,[rsp+530h]"
+L,instruction,0x7B4119,"mov [rsp+38h],r13"
+L,instruction,0x7B413C,"mov r8d,80h"
+L,instruction,0x7B4147,call 7AFDD0h
+L,instruction,0x7B415D,"mov r8d,82h"
+L,instruction,0x7B417E,"mov r8d,8Fh"
+L,instruction,0x7B435E,"mov r8d,99h"
+L,instruction,0x7B4369,call 7B1320h
+L,instruction,0x7B4387,"mov r8d,98h"
+L,instruction,0x7B4392,call 7B15A0h
+L,instruction,0x7B43B0,"mov r8d,9Ch"
+L,instruction,0x7B43BB,call 7B1320h
+L,instruction,0x7AFE04,"xor esi,esi"
+L,instruction,0x7AFE10,"cmp [r9+10h],sil"
+L,instruction,0x7AFE14,je short 7AFE51h
+L,instruction,0x7AFE23,"cmp [rax+1Ah],r12w"
+L,instruction,0x7AFE40,jne near ptr 7B03FCh
+L,instruction,0x7AFE4B,jb near ptr 7B03FCh
+L,instruction,0x7B135A,"cmp [r8+10h],dil"
+L,instruction,0x7B1370,"cmp [rax+1Ah],bx"
+L,instruction,0x7B1397,jb near ptr 7B1551h
+L,instruction,0x7B15DA,"cmp [r8+10h],dil"
+L,instruction,0x7B15F0,"cmp [rax+1Ah],bx"
+L,instruction,0x7B1617,jb near ptr 7B17D1h
+L,enum,0x12147F0,DropItem = 2
+L,enum,0x1214808,DropSyllable = 1
+L,enum,0x1214838,ModifyItem = 3
+L,enum,0x1214AE0,FilterUserDictCleanUpInfo = 32
+L,enum,0x1214AF8,FilterUserHotWords = 4
+L,enum,0x1219518,CmdIdSyncGetGroupInfo = 34
+L,enum,0x1219530,CmdIdUserDictCleanUpPush = 45
+L,enum,0x1214850,UserDict = 128
+L,enum,0x1214868,UserEnglishDict = 130
+L,enum,0x1214880,UserFullEnglishDict = 143
+L,enum,0x1214898,UserSingleCnSelectDict = 156
+L,enum,0x12148B0,UserStrokesDict = 152
+L,enum,0x12148C8,UserWubiDict = 153
+L,enum,0x1214B60,FuncSwitchUserDict = 4
+L,enum,0x1214BC0,BizUserDictSilentUpload = 9
+L,enum,0x1214BD8,BizUserDictUpload = 5
+L,enum,0x1219440,CmdIdAddDictIncrementalData = 41
+L,enum,0x1219500,CmdIdSyncDictIncrementalData = 42
+L,enum,0x1219560,CmdIdUserDictFullSyncInfoUpdate = 43
+L,enum,0x1219548,CmdIdUserDictFullSyncInfoFetch = 44
+L,enum,0x12194B8,CmdIdGetUserDictSilentUploadKey = 58
+L,enum,0x12194A0,CmdIdCompleteUserDictSilentUpload = 59
+L,enum,0x1219470,CmdIdApplyCosTokenV2 = 60
+L,export,0x1F7650,wxime_create_session
+L,export,0x1FF500,wxime_network_login
+L,export,0x1FF780,wxime_network_logout
+L,export,0x201910,wxime_reset_user_dict
+L,export,0x1FCD00,wxime_group_sync_info_changed
+L,export,0x200660,wxime_register_get_config
+L,request type,0x27E906,0x100b6c8
+L,type getter,0x100B6D0,0x88a720
+L,compiled string,0x88A756,mmkb.GetGroupInfoReq
+L,request type,0x2939D8,0x100b6c8
+L,request type,0x27EC75,0x100c1b8
+L,type getter,0x100C1C0,0x893810
+L,compiled string,0x893846,mmkb.CleanUpUserDictReq
+L,request type,0x4C282F,0x100bb98
+L,type getter,0x100BBA0,0x88e7a0
+L,compiled string,0x88E7D6,mmkb.SyncUserDictIncrementalDataReq
+L,request type,0x4C3323,0x100bab8
+L,type getter,0x100BAC0,0x88de10
+L,compiled string,0x88DE46,mmkb.AddUserDictIncrementalDataReq
+L,request type,0x896407,0x100b968
+L,type getter,0x100B970,0x88ce90
+L,compiled string,0x88CEC6,mmkb.UserDictDeltaItem
+L,request type,0x4B4DC3,0x100bd58
+L,type getter,0x100BD60,0x890560
+L,compiled string,0x890596,mmkb.UpdateUserDictFullSyncInfoReq
+L,request type,0x4B36B2,0x100be38
+L,type getter,0x100BE40,0x890e00
+L,compiled string,0x890E36,mmkb.FetchUserDictFullSyncInfoReq
+L,request type,0x631F32,0x100bff8
+L,type getter,0x100C000,0x892850
+L,compiled string,0x892886,mmkb.ApplyCosTokenReqV2
+L,request type,0x2F052F,0x100bff8
+L,request type,0x2F01A0,0x100c298
+L,type getter,0x100C2A0,0x893e60
+L,compiled string,0x893E96,mmkb.CompleteUserDictSilentUploadReq
+L,serializer,0x100C050,0x892750
+L,group download callback,0xF0C128,0x4b5480
+L,parameter,0x631B86,group_id
+L,parameter,0x2F05EA,key_hash
+L,compiled string,0x1FCD91,", debug: "
+L,compiled string,0x1FCDB0,", func_switch:"
+L,compiled string,0x4BF440,Need continue sync
+L,compiled string,0x4BF8EA," done, local_msg_id updated to "
+L,compiled string,0x4BF96F,Recorder clean up done
+L,compiled string,0x4BFAA0, mismatch. inc_push_record:
+L,compiled string,0x723ADB,"User dict inc merge, kind %d"
+L,compiled string,0x706AB2,Invalid action type (DropItem) for user association dict
+L,compiled string,0x4C32EF,"detail.items_size() == 0, skip"
+L,compiled string,0x27DCFC,"force clean up start, needPush: "
+L,compiled string,0x27D302,HandlePullResp group id zero. Clear head
+L,compiled string,0x27E834,skip clean pull
+L,compiled string,0x27EA60,user_clean_up_pull
+L,compiled string,0x27ED23,user_dict_clean_push
+L,compiled string,0x293BB2,user_hot_word_pull
+L,compiled string,0x2F1187,user_dict_upload_switch
+L,compiled string,0x2F1310,1
+L,compiled string,0x2F13B7,user_dict_upload_only_wifi
+L,compiled string,0x2F1565,user_dict_upload_max_size
+L,compiled string,0x2F1769,user_dict_upload_interval_minute
+L,compiled string,0x2F197E,user_dict_upload_dict_kinds
+L,compiled string,0x2F21CD,"TryUpload return, switch off"
+L,compiled string,0x2F2850,/self/user_dict_silent_upload.bin
+L,compiled string,0x6304B6,/self/user_dict_export.bin
+L,compiled string,0x6311BE,/target/
+L,compiled string,0x4B2711,HardMergeToAllDicts result:
+L,compiled string,0x4A46CA,"Full merge acknowledged, previous cursor:"
+L,compiled string,0x4BDE6F,Inc merge total count:
+L,compiled string,0x4B40A4,Pull data from uin %llu
+L,compiled string,0x4B43A1,Push self data
+L,compiled string,0x62F1ED,"ApplyCosTokenResp, err:"
+L,compiled string,0x6329FA,File was downloaded to 
+L,initial dictionary IDs,0x2EECDF,"(128, 152, 153, 156)"
+L,direct rel32 callers,0x2F2550,['0x23693d']
+L,direct rel32 callers,0x2F2070,['0x2f2554']
+L,direct rel32 callers,0x2F0440,['0x2f2522']
+L,direct rel32 callers,0x2F0130,"['0x2ee528', '0x2efcf5']"
+L,direct rel32 callers,0x4C24E0,"['0x282824', '0x4b7ad0']"
+L,direct rel32 callers,0x4C2C60,['0x282855']
