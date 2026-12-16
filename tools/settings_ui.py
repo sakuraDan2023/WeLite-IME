@@ -9,7 +9,7 @@ import struct
 
 MODULE = '3.0.3.11/flutter_datas/business_data/app.so'
 BASE = 'b814c4aa2f79a6db0254074404fddf5f5797624d2afd801d20fbe8bbc3f96bd8'
-RESULT = '997481b1b8dd5da598b060b1b4a8b28a06a8140f1e3dc38c7413eb4082a7b563'
+RESULT = 'd7e39d860d28e55855d76c8aed3dca223b54f62363c8f4bce31cf264fb7822b4'
 
 
 def trim(data):
@@ -45,9 +45,7 @@ def trim(data):
     # Shortcut groups
     num(0xb676f0,8)
     jump(0xb676f4,0xb6779e)
-    # Spelling stays. Drop the recommendations row and its nested settings.
-    num(0xb56f62,2)
-    jump(0xb56fbc,0xb57000)
+    # Keep both stock input rows, including the emoji/kaomoji preferences.
     # Let the optional slider images load independently. Awaiting both
     # before getInputSettings blocks the entire form in the offline test.
     jump(0x8d017d,0x8d018e)

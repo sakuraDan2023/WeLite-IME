@@ -10,6 +10,7 @@ import xml.etree.ElementTree as ET
 from desktop_payload import APP, DIST, STAGE, VERSION, verified, digest
 from verify_side import require, verify
 import settings_ui
+import typing_features
 import desktop_settings as native
 
 WIX = DIST/'setup-tools/wix/tools'
@@ -19,7 +20,7 @@ CLS = '{445C3C7A-FD1F-51DF-9935-55872FA0FBA0}'
 TOOL = STAGE/'WeLiteProfile.exe'
 MSI = DIST/'WeLite-3.0.3.11-x64.msi'
 PIN = '1ba7076634a547e337056d5ef2206902004d6a577a5e6ba717de4ffa556a2255'
-TOOL_PIN = '2ab21547b8953cba8b1a69edcc6963a75721e9b7a704bdb24606908dfb950f4d'
+TOOL_PIN = '10b4f7acf74974c9e8929563176e7b907a92352a651f6f454a5dd955d5277782'
 WIX_PIN = '15d50463c73dce31fbea5440ac33af47e92d54d4188166d207e9e39577b8fe0f'
 child = ET.SubElement
 
@@ -42,7 +43,7 @@ def source():
     root = ET.Element('Wix', xmlns='http://schemas.microsoft.com/wix/2006/wi')
     product = child(root, 'Product', Id=PRODUCT, UpgradeCode=UPGRADE,
                     Name='WeLite 精简版', Manufacturer='WeLite Project',
-                    Language='2052', Codepage='936', Version='3.0.315')
+                    Language='2052', Codepage='936', Version='3.0.316')
     child(product, 'Package', InstallerVersion='500', Compressed='yes', InstallScope='perMachine',
           Platform='x64', SummaryCodepage='936', Description='WeLite 3.0.3.11 x64')
     child(product, 'Media', Id='1', Cabinet='WeLite.cab', EmbedCab='yes', CompressionLevel='medium')
@@ -74,6 +75,10 @@ def source():
             src = view
         elif name == native.HOST:
             src = host
+        elif name in typing_features.RESULT:
+            src = view.with_name(Path(name).name)
+            src.write_bytes(typing_features.restore(name, (APP/name).read_bytes()))
+            verify(src, typing_features.RESULT[name])
         parent = ''
         for part in PurePosixPath(name).parts[:-1]:
             full = (parent + '/' if parent else '') + part

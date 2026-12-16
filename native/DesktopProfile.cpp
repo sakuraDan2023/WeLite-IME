@@ -59,10 +59,45 @@ bool elevated(){
     CloseHandle(token);
     return !ok||elevation.TokenIsElevated;
 }
+// Windows keeps per-user enable flags after the machine profile goes away.
+// Only the matching profile's Enable DWORD (and empty parent keys) may
+// survive. Never treat an existing COM class or a machine TIP as disposable.
+bool oldPreference(REGSAM bits){
+    std::wstring key=path;
+    for(auto next:{L"LanguageProfile", L"0x00000804", profileName, L""}){
+        HKEY k=nullptr;
+        auto rc=RegOpenKeyExW(HKEY_CURRENT_USER,key.c_str(),0,KEY_READ|bits,&k);
+        if(rc==ERROR_FILE_NOT_FOUND||rc==ERROR_PATH_NOT_FOUND)return true;
+        if(rc!=ERROR_SUCCESS)return false;
+        DWORD children=0,values=0;
+        bool ok=RegQueryInfoKeyW(k,nullptr,nullptr,nullptr,&children,nullptr,nullptr,
+                                &values,nullptr,nullptr,nullptr,nullptr)==ERROR_SUCCESS;
+        if(ok && *next){
+            wchar_t name[64]{};DWORD len=64;
+            ok=values==0 && (children==0 || (children==1 &&
+               RegEnumKeyExW(k,0,name,&len,nullptr,nullptr,nullptr,nullptr)==ERROR_SUCCESS &&
+               !_wcsicmp(name,next)));
+        }else if(ok){
+            DWORD value=0,len=sizeof(value);
+            ok=children==0 && (values==0 || (values==1 &&
+               RegGetValueW(k,nullptr,L"Enable",RRF_RT_REG_DWORD,nullptr,&value,&len)==ERROR_SUCCESS &&
+               value<=1));
+        }
+        RegCloseKey(k);
+        if(!ok||children==0)return ok;
+        key+=L"\\";
+        key+=next;
+    }
+    return false;
+}
 int preflight(){
     if(home().empty())return 10;
-    if(!clean())return 11;
     for(REGSAM bits:{KEY_WOW64_64KEY,KEY_WOW64_32KEY}){
+        const int arch=bits==KEY_WOW64_64KEY?60:70;
+        if(!missing(HKEY_LOCAL_MACHINE,comKey().c_str(),bits))return arch+1;
+        if(!missing(HKEY_CURRENT_USER,comKey().c_str(),bits))return arch+2;
+        if(!missing(HKEY_LOCAL_MACHINE,path,bits))return arch+3;
+        if(!oldPreference(bits))return arch+4;
         for(HKEY hive:{HKEY_LOCAL_MACHINE,HKEY_CURRENT_USER})
             if(!missing(hive,vendor,bits))return 12;
     }

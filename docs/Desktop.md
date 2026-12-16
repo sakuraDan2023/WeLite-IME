@@ -1,6 +1,6 @@
 # WeLite 桌面安装版
 
-[独立安装包](Install.md)以微信输入法 3.0.3.11 为基础，当前 MSI 产品版本为 3.0.315。测试环境为 Windows 11 x64 22631。包和修改后的程序未经数字签名，适合在获准使用的设备上自行验证。
+[独立安装包](Install.md)以微信输入法 3.0.3.11 为基础，当前 MSI 产品版本为 3.0.316。测试环境为 Windows 11 x64 22631。包和修改后的程序未经数字签名。此次从旧版卸载、重启到恢复中文输入的实际步骤见[重装记录](Reinstall.md)。
 
 ## 安装与日常使用
 
@@ -8,7 +8,7 @@
 2. 点入编辑框，按 Win + 空格选「WeLite 精简版」。输入 `nihao`，按空格选「你好」。没有常驻悬浮工具栏，组字期间仍显示候选词。
 3. 右键任务栏的输入法图标。选择「设置」可打开设置窗口，已开的窗口会保留当前页。「常用语」和「跨设备」直接定位相应页面。开始菜单也有「WeLite 精简版设置」。
 4. 新电脑应由使用者手动关联设备。个人词库与常用语分别同步，需要联网。首次配对可能收到组内已有的两类内容。匹配码、设备身份、个人词库和本机偏好均未放进安装包。
-5. 卸载精简版可使用 Windows「已安装的应用」中独立的「WeLite 精简版」条目。安装不替换原版，不主动设置系统默认输入法。尚未在本机完整卸载精简版或重启复测。
+5. 卸载精简版可使用 Windows「已安装的应用」中独立的「WeLite 精简版」条目。安装不替换原版，不主动设置系统默认输入法。3.0.315 的卸载需要重启并额外处理残留，3.0.316 尚未重复卸载。
 
 ## 交付边界
 
@@ -19,9 +19,14 @@
 | 任务栏 | [菜单实测图](images/WeLite-Menu.png)。三个原生菜单项使用 160 × 144 逻辑像素的窗口。保留系统 DPI 缩放和浅色、深色两套资源。工具栏窗口只走隐藏路径。 |
 | 精简范围 | 去除设置中语音、剪贴板、AI、工具栏、手机推广、升级和反馈等入口。保留的跨设备同步开关为个人词库与常用语。UI 精简不证明相关实现和共享库全部消失。 |
 | 进程 | `welite_server.exe` 提供输入服务，`welite_renderer.exe` 绘制候选，`welite_update.exe` 也承载设置、配对和任务栏菜单。保留宿主并关闭已定位的自动更新订阅、下载调度、安装交接和升级提示。未安装原厂更新服务。 |
+| 输入推荐 | 3.0.316 恢复表情及颜文字推荐、云搜索、云联想和云纠错的原配置路径。安装版可显示 Emoji、颜文字和表情包三项预览及开关。 |
 | 隐私 | 构建有固定文件白名单和哈希，不从用户配置目录取材。试打器仅在工作区手动启动，没有放进 MSI、计划任务或登录启动项。没有证明所有遥测均已消失。 |
 
-## 安装版实测
+## 3.0.316 全新安装
+
+在 Windows 11 上卸载 3.0.315、按提示重启并隔离旧资料后，安装了 3.0.316。用当前账户启用输入法后，Win + 空格切换和「你好」上屏通过。快捷键的键名和勾选标记显示正常，输入推荐设置可见。与 iPhone 重新配对后，个人词库与常用语均双向收到。新词延迟和安装前后的内存采样见[重装记录](Reinstall.md)。
+
+## 3.0.315 及早期版本实测
 
 - 机器级安装后，原版与精简版可同时枚举。使用者在 Win + 空格菜单选中精简版，在普通 RichEdit 中上屏「你好」。校验器同时记录了精简版处于激活状态和文本匹配。移除工具栏后再次确认能上屏。自动模拟键入未取得一致结果，未作为通过依据，最终试打器只接受人工输入。
 - 使用者确认了绿色设置图标、无悬浮工具栏、右键三项及跳转。调整宽度和图标后，在隔离副本按三个位置点击，分别打开输入、常用语、跨设备页。本机换版后通过开始菜单启动，两个同步开关均开启。
@@ -36,10 +41,20 @@
 
 ```powershell
 $env:PYTHONPATH = 'tools;tests;dist\audit-tools'
-python -B -m unittest -q test_install_chain test_settings_ui test_desktop_settings
+python -B -m unittest -q test_install_chain test_settings_ui test_desktop_settings test_typing_features
 python -B tools\verify_desktop.py
 python -B tools\verify_desktop.py --installed
-Get-FileHash -LiteralPath .\release\latest\WeLite-3.0.3.11-x64.msi -Algorithm SHA256
+Get-FileHash -LiteralPath .\dist\WeLite-3.0.3.11-x64.msi -Algorithm SHA256
 ```
 
-3.0.315 发布附件的 SHA-256 为 `eefacd1f43315bab86b8db4d7093961092b8a3a12b1b0ee53ef9d641c9a6cf5a`。共校验 650 个安装文件、内嵌图标与动作程序，以及 533 处同步相关引用。引用校验只证明约定的静态位置保持一致。安装包生成日志和产物保留在本地 `dist` 下。
+3.0.316 发布附件的 SHA-256 为 `04513242e9dd40f161c6ee164bc8331e31300ae1b3ef9cf9153e8373e7d1f3c5`。共校验 650 个安装文件、内嵌图标与动作程序，以及 533 处同步相关引用。引用校验只证明约定的静态位置保持一致。安装包生成日志和产物保留在本地 `dist` 下。
+
+### 安装冲突检查
+
+在 Windows 上使用 MinGW-w64 编译以下独立测试。它为测试进程创建一个临时注册表分支，完成后清理。测试不会调用安装、卸载或启用输入法的入口。
+
+```powershell
+New-Item -ItemType Directory -Force -Path .\dist | Out-Null
+g++.exe -std=c++17 -Os -static -s -o .\dist\PreflightTest.exe tests\test_profile_preflight.cpp -lole32 -luuid -lshell32 -ladvapi32 -luser32
+if ($LASTEXITCODE -eq 0) { & .\dist\PreflightTest.exe }
+```

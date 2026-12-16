@@ -13,6 +13,7 @@ from desktop_payload import digest, verified, verify_sync_paths
 from verify_side import DIST, require, verify
 from verify_acceptance import CLASSES, APP as TEST, HASH
 import settings_ui
+import typing_features
 import desktop_settings as native
 
 
@@ -79,6 +80,9 @@ def reviewed_hashes():
     hashes[settings_ui.MODULE] = settings_ui.RESULT
     require(hashes[native.HOST] == native.INPUT, 'settings host input')
     hashes[native.HOST] = native.OUTPUT
+    for name, result in typing_features.RESULT.items():
+        require(hashes[name] == typing_features.BASE[name], 'typing module input')
+        hashes[name] = result
     hashes[TOOL.name] = TOOL_PIN
     require(len(hashes) == 650, 'reviewed file count')
     return hashes
@@ -126,10 +130,22 @@ def validate():
         require({f.name for f in dest.iterdir()} == set(file_ids.values()), 'cabinet members')
         for name, expected in hashes.items():
             verify(dest/file_ids[name], expected)
+        # Check the final package, including the restored server, against the
+        # same synchronization references as the original desktop tree.
+        with tempfile.TemporaryDirectory(dir=out) as tree:
+            from slim_build import FILES
+            from side_build import local
+            for key in ('U', 'S', 'L'):
+                name = local(FILES[key])
+                path = Path(tree) / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(dest/file_ids[name], path)
+            sync = verify_sync_paths(Path(tree))
         com_check(out)
     info = dict(package=MSI.name, sha256=digest(MSI), product=PRODUCT,
                 files=len(hashes), embedded_helper_checked=True, bytes=MSI.stat().st_size,
-                settings=settings_ui.RESULT, host=native.OUTPUT,
+                settings=settings_ui.RESULT, host=native.OUTPUT, sync=sync,
+                typing=typing_features.RESULT,
                 com_both_orders=True, system_switch='separate live test')
     (DIST/'Desktop-Verified.json').write_text(json.dumps(info, indent=2)+'\n',encoding='utf-8')
     print(info)
