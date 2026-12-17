@@ -1,10 +1,12 @@
 # WeLite 安装说明
 
-`WeLite-3.0.3.11-x64.msi` 是一份独立安装包。文件名使用原版版本号，MSI 产品版本为 3.0.316，已在 Windows 11 x64 上测试。安装包和修改过的二进制文件未签名。从 [Releases](https://github.com/sakuraDan2023/WeLite-IME/releases/latest) 下载 MSI 和 [SHA256SUMS.txt](https://github.com/sakuraDan2023/WeLite-IME/releases/latest/download/SHA256SUMS.txt)。请先按下文校验，结果不一致时停止安装。
+`WeLite-3.0.3.11-x64.msi` 是一份独立安装包。文件名使用原版版本号，MSI 产品版本为 3.0.318，已在 Windows 11 x64 上测试。安装包和修改过的二进制文件未签名。从 [Releases](https://github.com/sakuraDan2023/WeLite-IME/releases/latest) 下载 MSI 和 [SHA256SUMS.txt](https://github.com/sakuraDan2023/WeLite-IME/releases/latest/download/SHA256SUMS.txt)。请先按下文校验，结果不一致时停止安装。
 
-## 从 3.0.315 更新
+新版关闭已有文字后按等号弹出的提问菜单和问 AI 快捷键，候选窗也会拒绝旧输入组件发来的等号菜单请求。输入 `v` 只显示计算、常用语、符号和设置。查看[验证范围](Desktop.md#317-menus)。
 
-两个版本共用 Windows Installer 产品标识。本次验证的步骤是先保存工作，切换到其他输入法，卸载旧版，按系统提示重启后再全新安装。未验证直接覆盖升级。卸载可能保留个人资料。若程序目录仍有文件或安装器报冲突，请参考[重装记录](Reinstall.md)核对占用情况，避免误删个人数据。
+## 从旧版更新
+
+这些版本共用 Windows Installer 产品标识。3.0.315 到 3.0.316 验证过先切换到其他输入法、卸载旧版、按系统提示重启后再全新安装。未验证双击 MSI 直接覆盖升级。旧组件可能仍被已经打开的应用加载，更新后请保存工作再重新打开这些应用。卸载可能保留个人资料。若程序目录仍有文件或安装器报冲突，请参考[重装记录](Reinstall.md)核对占用情况，避免误删个人数据。
 
 ## 安装和启用
 
@@ -17,7 +19,7 @@
 
 ## 卸载
 
-通过 Windows 的「设置 → 应用 → 已安装的应用」选择「WeLite 精简版」，按提示卸载。建议先切到其他输入法并保存工作。旧版 3.0.315 实测卸载时仍有进程和被占用的文件。Windows 要求重启时请先重启，再尝试重新安装。程序目录、语言列表和用户数据可能保留，详见[实测记录](Reinstall.md)。3.0.316 本身尚未再次卸载。
+通过 Windows 的「设置 → 应用 → 已安装的应用」选择「WeLite 精简版」，按提示卸载。建议先切到其他输入法并保存工作。旧版 3.0.315 实测卸载时仍有进程和被占用的文件。Windows 要求重启时请先重启，再尝试重新安装。程序目录、语言列表和用户数据可能保留，详见[实测记录](Reinstall.md)。3.0.318 尚未做卸载验证。
 
 ## 在下载目录校验安装包
 

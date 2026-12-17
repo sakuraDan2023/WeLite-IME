@@ -14,6 +14,7 @@ from verify_side import DIST, require, verify
 from verify_acceptance import CLASSES, APP as TEST, HASH
 import settings_ui
 import typing_features
+import typing_menu
 import desktop_settings as native
 
 
@@ -51,7 +52,7 @@ def read_streams(out):
         api.MsiCloseHandle(db)
 
 
-def com_check(out):
+def com_check(out, extracted, file_ids):
     verify(TEST, HASH)
     home = out/'pair'
     home.mkdir()
@@ -62,11 +63,11 @@ def com_check(out):
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(DIST/name, dest)
     folder = home/'WeLite-3.0.3.11-side2-local-trial'
-    shutil.copytree(APP/('WeliteCore_'+VERSION), folder/('WeliteCore_'+VERSION))
-    (folder/VERSION).mkdir()
-    for arch in ['x64', 'x86']:
-        tip = 'welite_tip_'+arch+'.dll'
-        shutil.copyfile(APP/VERSION/tip, folder/VERSION/tip)
+    for name in (typing_menu.TIP64, typing_menu.TIP32,
+                 VERSION+'/welite_tip_x64.dll', VERSION+'/welite_tip_x86.dll'):
+        dst = folder/name
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(extracted/file_ids[name], dst)
     run = subprocess.run([str(home/TEST.name),'--pairs'], cwd=home, capture_output=True, timeout=70)
     print(run.stdout.decode('ascii', errors='replace'), flush=True)
     require(not run.returncode and not run.stderr and b'Disposable profile removed' in run.stdout and
@@ -82,6 +83,9 @@ def reviewed_hashes():
     hashes[native.HOST] = native.OUTPUT
     for name, result in typing_features.RESULT.items():
         require(hashes[name] == typing_features.BASE[name], 'typing module input')
+        hashes[name] = result
+    for name, result in typing_menu.RESULT.items():
+        require(hashes[name] == typing_menu.BASE[name], 'typing menu input')
         hashes[name] = result
     hashes[TOOL.name] = TOOL_PIN
     require(len(hashes) == 650, 'reviewed file count')
@@ -141,11 +145,12 @@ def validate():
                 path.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(dest/file_ids[name], path)
             sync = verify_sync_paths(Path(tree))
-        com_check(out)
+        com_check(out, dest, file_ids)
     info = dict(package=MSI.name, sha256=digest(MSI), product=PRODUCT,
                 files=len(hashes), embedded_helper_checked=True, bytes=MSI.stat().st_size,
-                settings=settings_ui.RESULT, host=native.OUTPUT, sync=sync,
-                typing=typing_features.RESULT,
+                settings=settings_ui.RESULT, host=hashes[native.HOST], sync=sync,
+                typing={name: hashes[name] for name in typing_features.RESULT},
+                menu=typing_menu.RESULT,
                 com_both_orders=True, system_switch='separate live test')
     (DIST/'Desktop-Verified.json').write_text(json.dumps(info, indent=2)+'\n',encoding='utf-8')
     print(info)

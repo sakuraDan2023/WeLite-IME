@@ -11,6 +11,7 @@ from desktop_payload import APP, DIST, STAGE, VERSION, verified, digest
 from verify_side import require, verify
 import settings_ui
 import typing_features
+import typing_menu
 import desktop_settings as native
 
 WIX = DIST/'setup-tools/wix/tools'
@@ -43,7 +44,7 @@ def source():
     root = ET.Element('Wix', xmlns='http://schemas.microsoft.com/wix/2006/wi')
     product = child(root, 'Product', Id=PRODUCT, UpgradeCode=UPGRADE,
                     Name='WeLite 精简版', Manufacturer='WeLite Project',
-                    Language='2052', Codepage='936', Version='3.0.316')
+                    Language='2052', Codepage='936', Version='3.0.318')
     child(product, 'Package', InstallerVersion='500', Compressed='yes', InstallScope='perMachine',
           Platform='x64', SummaryCodepage='936', Description='WeLite 3.0.3.11 x64')
     child(product, 'Media', Id='1', Cabinet='WeLite.cab', EmbedCab='yes', CompressionLevel='medium')
@@ -79,6 +80,12 @@ def source():
             src = view.with_name(Path(name).name)
             src.write_bytes(typing_features.restore(name, (APP/name).read_bytes()))
             verify(src, typing_features.RESULT[name])
+        if name in typing_menu.RESULT:
+            data = typing_menu.customize(name, src.read_bytes())
+            src = STAGE/'Menu'/name
+            src.parent.mkdir(parents=True, exist_ok=True)
+            src.write_bytes(data)
+            verify(src, typing_menu.RESULT[name])
         parent = ''
         for part in PurePosixPath(name).parts[:-1]:
             full = (parent + '/' if parent else '') + part
